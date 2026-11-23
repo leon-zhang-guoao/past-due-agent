@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "../..",
+    "paths": {
+      "@open-managed-agents/sql-client": ["packages/sql-client/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

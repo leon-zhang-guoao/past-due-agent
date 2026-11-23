@@ -1,0 +1,10 @@
+{
+  "name": "managed-agent-sandbox-lifecycle",
+  "description": "Scenario-driven sandbox repair-loop evaluation adapted from Anthropic's failing-tests cookbook; it is not the full Managed Agent lifecycle suite.",
+  "execution_profile": {
+    "harness": "default",
+    "model": "azure-gpt-5.4-mini",
+    "sandbox": "opensandbox"
+  },
+  "case_files": ["managed-agent-lifecycle.json"]
+}

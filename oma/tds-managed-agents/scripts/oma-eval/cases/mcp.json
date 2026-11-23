@@ -1,0 +1,11 @@
+{
+  "cases": [
+    {
+      "suffix": "mcp",
+      "when": { "mcp": true },
+      "description": "Configured MCP server is discovered and invoked.",
+      "messages": ["${MCP_TEST_PROMPT}"],
+      "reward": { "type": "verifiable", "scorer": "toolUsed", "opts": { "name": "mcp_${MCP_NAME}_call" } }
+    }
+  ]
+}

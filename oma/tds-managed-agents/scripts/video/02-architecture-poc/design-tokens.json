@@ -1,0 +1,8 @@
+{
+  "background":"#080d16","surface":"#111c2b","border":"#34465e",
+  "text":"#edf3fb","muted":"#a2b3c9","brand":"#ff6b50",
+  "request":"#78bbff","response":"#72e3bc","event":"#ffc279",
+  "binding":"#bcacf5","live":"#72d8ed","font":"Inter",
+  "canvas":{"width":1920,"height":1080,"fps":60,"duration":30},
+  "motion":{"cameraEase":"power2.inOut","cameraDuration":0.95,"enterDuration":0.65}
+}

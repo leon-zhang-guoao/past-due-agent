@@ -1,0 +1,20 @@
+{
+  "cases": [
+    {
+      "suffix": "skill",
+      "when": { "skill": true },
+      "label": "Skill instruction contract",
+      "description": "Attached custom SKILL.md changes the agent response.",
+      "messages": ["Follow the mounted OMA evaluation skill. Reply with its required proof marker only."],
+      "reward": { "type": "verifiable", "scorer": "agentMessageContains", "opts": { "target": "OMA_CUSTOM_SKILL_OK", "caseInsensitive": false } }
+    },
+    {
+      "suffix": "skill-materialization",
+      "when": { "skill": true },
+      "label": "Skill mounted and read",
+      "description": "The mounted custom SKILL.md is discoverable and is actually read by the agent.",
+      "messages": ["Use the read tool to read the mounted OMA evaluation SKILL.md. After the read succeeds, reply with exactly ${CASE_PREFIX}_SKILL_READ."],
+      "reward": { "type": "verifiable", "scorer": "toolUsed", "opts": { "name": "read" } }
+    }
+  ]
+}

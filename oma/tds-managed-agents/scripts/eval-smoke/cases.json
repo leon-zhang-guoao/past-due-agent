@@ -1,0 +1,53 @@
+{
+  "cases": [
+    {
+      "id": "lifecycle-response",
+      "description": "Validates session creation, harness execution, idle completion, and agent output.",
+      "messages": [
+        "Reply with exactly OMA_EVAL_OK and nothing else."
+      ],
+      "reward": {
+        "type": "verifiable",
+        "scorer": "agentMessageContains",
+        "opts": { "target": "OMA_EVAL_OK", "caseInsensitive": false }
+      }
+    },
+    {
+      "id": "bash-execution",
+      "description": "Validates that the agent can use the sandbox bash tool.",
+      "messages": [
+        "Use the bash tool to run: printf OMA_BASH_OK. Do not use another tool."
+      ],
+      "reward": {
+        "type": "verifiable",
+        "scorer": "bashOutputMarker",
+        "opts": { "marker": "OMA_BASH_OK" }
+      }
+    },
+    {
+      "id": "file-write",
+      "description": "Validates that the agent can write a file in the sandbox.",
+      "messages": [
+        "Use the write tool to create exactly /tmp/oma-eval-proof.txt with the content OMA_FILE_OK. Do not use another tool."
+      ],
+      "reward": {
+        "type": "verifiable",
+        "scorer": "fileWritten",
+        "opts": { "filePath": "/tmp/oma-eval-proof.txt" }
+      }
+    },
+    {
+      "id": "multi-message",
+      "description": "Validates multiple messages in one trial and final trajectory collection.",
+      "messages": [
+        "Remember this marker: OMA_MULTI_STEP.",
+        "Reply with the remembered marker exactly: OMA_MULTI_STEP."
+      ],
+      "reward": {
+        "type": "verifiable",
+        "scorer": "agentMessageContains",
+        "opts": { "target": "OMA_MULTI_STEP", "caseInsensitive": false }
+      }
+    }
+  ]
+}

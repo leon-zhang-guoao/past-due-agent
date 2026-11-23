@@ -1,0 +1,63 @@
+# Customer delivery compose file. It never builds from source. Configure
+# versioned GHCR image references in .env, then pull and start the services.
+
+services:
+  oma-server:
+    image: ${OMA_SERVER_IMAGE:?Set OMA_SERVER_IMAGE in .env}
+    platform: linux/amd64
+    container_name: oma-server
+    ports:
+      - "127.0.0.1:${OMA_PORT:-8787}:8787"
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      SANDBOX_PROVIDER: ${SANDBOX_PROVIDER:-opensandbox}
+      OMA_EXECUTION_MODE: ${OMA_EXECUTION_MODE:-external}
+      OMA_ALLOW_UNSAFE_SANDBOX: ${OMA_ALLOW_UNSAFE_SANDBOX:-0}
+      OPENSHELL_GATEWAY: ${OPENSHELL_GATEWAY:-local}
+      OPENSHELL_IMAGE: ${OPENSHELL_IMAGE:-ubuntu:22.04}
+      OPENSHELL_POLICY: ${OPENSHELL_POLICY:-}
+      OPENSANDBOX_IMAGE: ${OPENSANDBOX_IMAGE:-ubuntu:22.04}
+      OPENSANDBOX_HOME_DIR: ${OPENSANDBOX_HOME_DIR:-/sandbox}
+      DATABASE_PATH: /app/data/oma.db
+      AUTH_DATABASE_PATH: /app/data/auth.db
+      SANDBOX_WORKDIR: /app/data/sandboxes
+      MEMORY_BLOB_DIR: /app/data/memory-blobs
+      SESSION_OUTPUTS_DIR: /app/data/session-outputs
+      FILES_BLOB_DIR: /app/data/files-blobs
+      OMA_VAULT_PROXY_URL: http://oma-vault:14322
+      OMA_VAULT_CA_CERT: /app/data/oma-vault-ca/ca.crt
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
+      PLATFORM_ROOT_SECRET: ${PLATFORM_ROOT_SECRET:-}
+      AUTH_DISABLED: ${AUTH_DISABLED:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      CONSOLE_PUBLIC_URL: ${CONSOLE_PUBLIC_URL:-}
+      OMA_ARTIFACT_PREVIEW_ORIGIN: ${OMA_ARTIFACT_PREVIEW_ORIGIN:-}
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      oma-vault:
+        condition: service_started
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8787/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  oma-vault:
+    image: ${OMA_VAULT_IMAGE:?Set OMA_VAULT_IMAGE in .env}
+    platform: linux/amd64
+    container_name: oma-vault
+    environment:
+      DATABASE_PATH: /app/data/oma.db
+      OMA_VAULT_CA_DIR: /app/data/oma-vault-ca
+      OMA_VAULT_PORT: "14322"
+      OMA_TENANT: ${OMA_TENANT:-*}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

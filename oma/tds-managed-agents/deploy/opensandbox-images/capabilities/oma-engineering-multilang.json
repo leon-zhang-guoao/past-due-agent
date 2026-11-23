@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "profile": "oma-engineering-multilang",
+  "runtimes": [
+    "Node.js 22",
+    "npm",
+    "Python 3.12",
+    "pip",
+    "venv",
+    "Rust 1.99.0",
+    "Cargo",
+    "JDK 21",
+    "Clojure CLI 1.12.6.1673",
+    "Babashka 1.13.226",
+    "Leiningen 2.13.0"
+  ],
+  "tools": [
+    "rustfmt",
+    "clippy",
+    "12-crate Rust baseline source cache",
+    "NumPy 2.5.4",
+    "pandas 3.0.6",
+    "openpyxl 3.1.5",
+    "git",
+    "curl",
+    "jq",
+    "ripgrep",
+    "C/C++ build tools"
+  ],
+  "browser": [],
+  "file_formats": [
+    "file",
+    "tar",
+    "gzip",
+    "bzip2",
+    "xz",
+    "zip",
+    "unzip",
+    "SHA-256"
+  ],
+  "network_clients": [
+    "curl HTTP/HTTPS",
+    "git",
+    "ssh",
+    "sftp",
+    "scp",
+    "rsync over SSH"
+  ],
+  "intended_use": [
+    "Cross-language monorepos",
+    "cross-language integration tests",
+    "mixed runtime tooling"
+  ],
+  "limitations": [
+    "Project-specific dependencies remain project-owned",
+    "No browser",
+    "No malware scanner or enforced safe extraction"
+  ]
+}

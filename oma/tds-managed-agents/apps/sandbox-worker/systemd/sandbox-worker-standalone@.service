@@ -1,0 +1,19 @@
+[Unit]
+Description=Open Managed Agents standalone sandbox worker (%i)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/openma/sandbox-worker
+ExecStart=/opt/openma/sandbox-worker/bin/oma-sandbox-worker /etc/oma/sandbox-worker/%i.env
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+# The worker key and provider credentials remain only in the env file.
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

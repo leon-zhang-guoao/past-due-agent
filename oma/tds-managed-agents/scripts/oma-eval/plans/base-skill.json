@@ -1,0 +1,13 @@
+{
+  "name": "base-skill",
+  "description": "Smoke test base lifecycle, system-prompt and sandbox cases plus Custom Skill behavior.",
+  "configuration": {
+    "harness": "default",
+    "model": "azure-gpt-o4-mini",
+    "sandbox": "opensandbox",
+    "topology": "single",
+    "skill": true,
+    "mcp": false
+  },
+  "case_files": ["base.json", "skill.json"]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@open-managed-agents/workflow-temporal-adapter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@open-managed-agents/workflow-engine": "workspace:*",
+    "@temporalio/client": "^1.22.0"
+  }
+}

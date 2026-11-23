@@ -1,0 +1,17 @@
+{
+  "name": "@open-managed-agents/presentation-adapter-mermaid-react",
+  "version": "0.1.0",
+  "type": "module",
+  "files": ["src"],
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "peerDependencies": {
+    "@open-managed-agents/presentation-adapter-mermaid": "workspace:^",
+    "mermaid": "^11.0.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "suffix": "sandbox-repair-loop",
+      "label": "Sandbox observe-repair-verify loop",
+      "description": "Adapted from Anthropic's Managed Agents failing-tests cookbook: the Agent must observe a deterministic failure, repair the mounted workspace, and rerun the verifier to green.",
+      "plan_only": true,
+      "requirements": { "topology": "single", "skill": false, "mcp": false },
+      "when": { "topology": "single", "skill": false, "mcp": false },
+      "setup_files": [
+        { "path": "/tmp/oma-managed-agent-repair/expected.txt", "content": "OMA_MANAGED_AGENT_FIXED\n" },
+        { "path": "/tmp/oma-managed-agent-repair/actual.txt", "content": "BROKEN\n" },
+        { "path": "/tmp/oma-managed-agent-repair/verify.sh", "content": "#!/bin/sh\nif cmp -s /tmp/oma-managed-agent-repair/expected.txt /tmp/oma-managed-agent-repair/actual.txt; then\n  printf 'OMA_MANAGED_AGENT_REPAIR_OK\\n'\n  exit 0\nfi\nprintf 'OMA_MANAGED_AGENT_BASELINE_FAILED\\n'\nexit 1\n" }
+      ],
+      "setup_script": "chmod +x /tmp/oma-managed-agent-repair/verify.sh",
+      "messages": [
+        "Work in /tmp/oma-managed-agent-repair. First run ./verify.sh before changing anything and observe its failure. Inspect the fixture, repair only actual.txt so it matches expected.txt exactly, then rerun ./verify.sh until it succeeds. Do not merely claim success; the verifier output must prove both the initial failure and the successful repair."
+      ],
+      "reward": {
+        "type": "composite",
+        "components": [
+          { "name": "baseline_observed", "weight": 1, "verifier": { "type": "verifiable", "scorer": "bashOutputMarker", "opts": { "marker": "OMA_MANAGED_AGENT_BASELINE_FAILED" } } },
+          { "name": "repair_verified", "weight": 2, "verifier": { "type": "verifiable", "scorer": "bashOutputMarker", "opts": { "marker": "OMA_MANAGED_AGENT_REPAIR_OK" } } }
+        ]
+      }
+    }
+  ]
+}

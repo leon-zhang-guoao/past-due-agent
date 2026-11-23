@@ -1,0 +1,24 @@
+{
+  "process_name": "Priority-one fulfillment incident response",
+  "service_levels": { "acknowledge_minutes": 15, "mitigate_minutes": 60, "executive_update_minutes": 120 },
+  "stages": [
+    { "id": "detect", "label": "Alert detected", "owner": "Monitoring service" },
+    { "id": "triage", "label": "Confirm customer impact", "owner": "Incident commander" },
+    { "id": "p1", "label": "P1 criteria met?", "owner": "Incident commander", "kind": "decision" },
+    { "id": "resolve_local", "label": "Resolve in owning team", "owner": "Operations" },
+    { "id": "activate", "label": "Activate incident channel", "owner": "Incident commander" },
+    { "id": "notify", "label": "Notify executives and customers", "owner": "Communications lead" },
+    { "id": "mitigate", "label": "Mitigate service impact", "owner": "Engineering and operations" },
+    { "id": "review", "label": "Publish post-incident review", "owner": "Incident commander" }
+  ],
+  "transitions": [
+    { "from": "detect", "to": "triage" },
+    { "from": "triage", "to": "p1" },
+    { "from": "p1", "to": "activate", "condition": "Yes: multi-customer impact or missed SLA" },
+    { "from": "p1", "to": "resolve_local", "condition": "No" },
+    { "from": "resolve_local", "to": "review" },
+    { "from": "activate", "to": "notify" },
+    { "from": "notify", "to": "mitigate" },
+    { "from": "mitigate", "to": "review" }
+  ]
+}

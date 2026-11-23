@@ -1,0 +1,74 @@
+{
+  "report_metadata": {
+    "report_name": "PastDue Daily Monitor",
+    "as_of_date": "2026-08-27",
+    "business_timezone": "UTC",
+    "deterioration_threshold_relative": 0.1,
+    "past_due_ratio_watch_threshold": 0.145,
+    "past_due_ratio_trigger_threshold": 0.15,
+    "currency": "USD"
+  },
+  "executive_snapshot": [
+    {
+      "country": "US",
+      "latest_snapshot": "2026-08-27",
+      "previous_snapshot": "2026-08-26",
+      "latest_past_due_ratio": 0.13881,
+      "previous_past_due_ratio": 0.13835,
+      "relative_change": 0.00332,
+      "point_change": 0.00046,
+      "status": "NORMAL",
+      "open_lines": 284420,
+      "past_due_lines": 39480,
+      "exposure_usd": 18910000
+    },
+    {
+      "country": "CA",
+      "latest_snapshot": "2026-08-27",
+      "previous_snapshot": "2026-08-26",
+      "latest_past_due_ratio": 0.15222,
+      "previous_past_due_ratio": 0.14993,
+      "relative_change": 0.01527,
+      "point_change": 0.00229,
+      "status": "TRIGGERED",
+      "open_lines": 43490,
+      "past_due_lines": 6620,
+      "exposure_usd": 3570000
+    }
+  ],
+  "daily_trend": [
+    {"snapshot_date":"2026-08-20","country":"US","past_due_ratio":0.13879,"past_due_lines":39570,"open_lines":285120,"status":"NORMAL"},
+    {"snapshot_date":"2026-08-20","country":"CA","past_due_ratio":0.16520,"past_due_lines":7130,"open_lines":43160,"status":"TRIGGERED"},
+    {"snapshot_date":"2026-08-21","country":"US","past_due_ratio":0.14160,"past_due_lines":40530,"open_lines":286210,"status":"NORMAL"},
+    {"snapshot_date":"2026-08-21","country":"CA","past_due_ratio":0.17237,"past_due_lines":7460,"open_lines":43280,"status":"TRIGGERED"},
+    {"snapshot_date":"2026-08-22","country":"US","past_due_ratio":0.14452,"past_due_lines":41480,"open_lines":287020,"status":"WATCH"},
+    {"snapshot_date":"2026-08-22","country":"CA","past_due_ratio":0.17752,"past_due_lines":7690,"open_lines":43320,"status":"TRIGGERED"},
+    {"snapshot_date":"2026-08-23","country":"US","past_due_ratio":0.14727,"past_due_lines":42360,"open_lines":287640,"status":"WATCH"},
+    {"snapshot_date":"2026-08-23","country":"CA","past_due_ratio":0.18180,"past_due_lines":7870,"open_lines":43290,"status":"TRIGGERED"},
+    {"snapshot_date":"2026-08-24","country":"US","past_due_ratio":0.13939,"past_due_lines":40003,"open_lines":286995,"status":"NORMAL"},
+    {"snapshot_date":"2026-08-24","country":"CA","past_due_ratio":0.17412,"past_due_lines":7491,"open_lines":43021,"status":"TRIGGERED"},
+    {"snapshot_date":"2026-08-25","country":"US","past_due_ratio":0.13939,"past_due_lines":40003,"open_lines":286995,"status":"NORMAL"},
+    {"snapshot_date":"2026-08-25","country":"CA","past_due_ratio":0.17412,"past_due_lines":7491,"open_lines":43021,"status":"TRIGGERED"},
+    {"snapshot_date":"2026-08-26","country":"US","past_due_ratio":0.13835,"past_due_lines":39172,"open_lines":283139,"status":"NORMAL"},
+    {"snapshot_date":"2026-08-26","country":"CA","past_due_ratio":0.14993,"past_due_lines":6494,"open_lines":43313,"status":"NORMAL"},
+    {"snapshot_date":"2026-08-27","country":"US","past_due_ratio":0.13881,"past_due_lines":39480,"open_lines":284420,"status":"NORMAL"},
+    {"snapshot_date":"2026-08-27","country":"CA","past_due_ratio":0.15222,"past_due_lines":6620,"open_lines":43490,"status":"TRIGGERED"}
+  ],
+  "vendor_risk_detail": [
+    {"country":"US","vendor":"Metro Assembly Co.","business_unit":"Consumer Electronics","owner":"Alice Chen","aging_bucket":"61-90","past_due_ratio":0.2601,"past_due_lines":2250,"exposure_usd":975000,"risk_score":88,"risk_category":"Critical","recommended_action":"Executive supplier call","status":"TRIGGERED"},
+    {"country":"US","vendor":"Vertex Plastics","business_unit":"Industrial Solutions","owner":"Evan Brooks","aging_bucket":"91+","past_due_ratio":0.3912,"past_due_lines":2480,"exposure_usd":1480000,"risk_score":95,"risk_category":"Critical","recommended_action":"Place shipment hold review","status":"TRIGGERED"},
+    {"country":"US","vendor":"Redwood Data Supply","business_unit":"Cloud Services","owner":"Dana Park","aging_bucket":"31-60","past_due_ratio":0.2142,"past_due_lines":1960,"exposure_usd":1290000,"risk_score":74,"risk_category":"High","recommended_action":"Assign collections owner","status":"TRIGGERED"},
+    {"country":"US","vendor":"Harbor Clinical Supply","business_unit":"Healthcare","owner":"Evan Brooks","aging_bucket":"31-60","past_due_ratio":0.2166,"past_due_lines":2430,"exposure_usd":1410000,"risk_score":77,"risk_category":"High","recommended_action":"Escalate account review","status":"TRIGGERED"},
+    {"country":"CA","vendor":"Quebec Assembly Group","business_unit":"Consumer Electronics","owner":"Gary Singh","aging_bucket":"31-60","past_due_ratio":0.2334,"past_due_lines":670,"exposure_usd":410000,"risk_score":78,"risk_category":"High","recommended_action":"Confirm recovery plan","status":"TRIGGERED"},
+    {"country":"CA","vendor":"Great Lakes Components","business_unit":"Consumer Electronics","owner":"Fiona Li","aging_bucket":"61-90","past_due_ratio":0.3315,"past_due_lines":610,"exposure_usd":335000,"risk_score":91,"risk_category":"Critical","recommended_action":"Executive supplier call","status":"TRIGGERED"},
+    {"country":"CA","vendor":"Frontier Polymer","business_unit":"Industrial Solutions","owner":"Hana Kim","aging_bucket":"91+","past_due_ratio":0.3655,"past_due_lines":530,"exposure_usd":455000,"risk_score":94,"risk_category":"Critical","recommended_action":"Place shipment hold review","status":"TRIGGERED"},
+    {"country":"CA","vendor":"Capital Network Supply","business_unit":"Cloud Services","owner":"Gary Singh","aging_bucket":"31-60","past_due_ratio":0.2469,"past_due_lines":600,"exposure_usd":430000,"risk_score":82,"risk_category":"High","recommended_action":"Escalate supplier commitment","status":"TRIGGERED"},
+    {"country":"CA","vendor":"Prairie Diagnostics","business_unit":"Healthcare","owner":"Hana Kim","aging_bucket":"91+","past_due_ratio":0.3866,"past_due_lines":460,"exposure_usd":405000,"risk_score":97,"risk_category":"Critical","recommended_action":"Executive supplier call","status":"TRIGGERED"}
+  ],
+  "field_notes": {
+    "past_due_ratio": "past_due_lines divided by open_lines; format as a percentage",
+    "relative_change": "(latest ratio - previous ratio) divided by previous ratio; format as a percentage",
+    "point_change": "latest ratio - previous ratio; format as percentage points",
+    "risk_score": "0 to 100, where 80 and above is Critical"
+  }
+}

@@ -1,0 +1,16 @@
+[Unit]
+Description=Open Managed Agents Temporal workflow worker (%i)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/webapp/tds-managed-agents/apps/workflow-temporal-worker
+ExecStart=/usr/bin/env bash /webapp/tds-managed-agents/apps/workflow-temporal-worker/scripts/start-worker.sh /etc/oma/workflow-temporal-worker/%i.env
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=60
+
+[Install]
+WantedBy=default.target

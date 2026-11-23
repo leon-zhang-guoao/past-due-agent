@@ -1,0 +1,4 @@
+reports/
+__pycache__/
+workers/*/worker.env
+common/rust-baseline/target/

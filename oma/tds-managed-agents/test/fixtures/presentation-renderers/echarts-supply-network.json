@@ -1,0 +1,19 @@
+{
+  "report": { "title": "North America replenishment flow", "period": "2026-Q3", "unit": "USD millions" },
+  "flows": [
+    { "source": "Shenzhen suppliers", "target": "Los Angeles DC", "value_m": 18.6, "lead_days": 24, "on_time_pct": 91.2 },
+    { "source": "Shenzhen suppliers", "target": "Toronto DC", "value_m": 9.4, "lead_days": 30, "on_time_pct": 86.7 },
+    { "source": "Monterrey suppliers", "target": "Dallas DC", "value_m": 12.8, "lead_days": 7, "on_time_pct": 96.8 },
+    { "source": "Monterrey suppliers", "target": "Los Angeles DC", "value_m": 4.2, "lead_days": 9, "on_time_pct": 94.1 },
+    { "source": "Los Angeles DC", "target": "West retail", "value_m": 16.9, "lead_days": 3, "on_time_pct": 95.6 },
+    { "source": "Los Angeles DC", "target": "E-commerce", "value_m": 5.1, "lead_days": 2, "on_time_pct": 93.4 },
+    { "source": "Dallas DC", "target": "Central retail", "value_m": 10.7, "lead_days": 2, "on_time_pct": 97.1 },
+    { "source": "Dallas DC", "target": "E-commerce", "value_m": 1.8, "lead_days": 2, "on_time_pct": 96.0 },
+    { "source": "Toronto DC", "target": "Canada retail", "value_m": 7.6, "lead_days": 3, "on_time_pct": 89.5 },
+    { "source": "Toronto DC", "target": "E-commerce", "value_m": 1.2, "lead_days": 2, "on_time_pct": 88.9 }
+  ],
+  "risk_notes": [
+    "Toronto DC inbound on-time performance is below the 90% operating threshold.",
+    "Shenzhen to Toronto is the longest and least reliable inbound lane."
+  ]
+}

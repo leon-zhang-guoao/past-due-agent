@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1779351194565,
+      "tag": "0000_consolidated",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1787654405000,
+      "tag": "0019_vault_session_attachable",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1787654406000,
+      "tag": "0020_backfill_integration_vaults",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1787654407000,
+      "tag": "0021_restore_business_vaults",
+      "breakpoints": true
+    }
+  ]
+}

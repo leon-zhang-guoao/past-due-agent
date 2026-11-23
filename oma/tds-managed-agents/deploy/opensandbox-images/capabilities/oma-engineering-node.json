@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "profile": "oma-engineering-node",
+  "runtimes": [
+    "Node.js 22",
+    "JavaScript",
+    "npm"
+  ],
+  "tools": [
+    "git",
+    "curl",
+    "jq",
+    "ripgrep",
+    "fd",
+    "make",
+    "C/C++ build tools"
+  ],
+  "browser": [],
+  "file_formats": [
+    "file",
+    "tar",
+    "gzip",
+    "bzip2",
+    "xz",
+    "zip",
+    "unzip",
+    "SHA-256"
+  ],
+  "network_clients": [
+    "curl HTTP/HTTPS",
+    "git",
+    "ssh",
+    "sftp",
+    "scp",
+    "rsync over SSH"
+  ],
+  "intended_use": [
+    "Node/JS/TS engineering",
+    "unit tests",
+    "API and file verification"
+  ],
+  "limitations": [
+    "TypeScript tooling and project packages require project dependencies",
+    "No browser",
+    "No malware scanner or enforced safe extraction"
+  ]
+}

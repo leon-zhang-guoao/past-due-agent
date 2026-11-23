@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1668" height="940" viewBox="0 0 1668 940">
+  <defs>
+    <linearGradient id="shade" x1="0" y1="0" x2="0.72" y2="0.2">
+      <stop offset="0" stop-color="#07121e" stop-opacity=".94"/>
+      <stop offset=".55" stop-color="#07121e" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#07121e" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#07121e" stop-opacity="0"/>
+      <stop offset="1" stop-color="#07121e" stop-opacity=".78"/>
+    </linearGradient>
+  </defs>
+  <image href="/showcase/videos/oma-introduction-poster.png" width="1668" height="940" preserveAspectRatio="xMidYMid slice"/>
+  <rect width="1668" height="940" fill="url(#shade)"/>
+  <rect width="1668" height="940" fill="url(#bottom)"/>
+  <text x="86" y="116" fill="#77d9e8" font-family="Arial, sans-serif" font-size="23" font-weight="700" letter-spacing="6">OMA INTRODUCTION</text>
+  <text x="86" y="215" fill="#ffffff" font-family="Arial, sans-serif" font-size="62" font-weight="700" letter-spacing="1">ON-PREMISE</text>
+  <text x="86" y="284" fill="#ffffff" font-family="Arial, sans-serif" font-size="62" font-weight="700" letter-spacing="1">AGENT OPERATIONS</text>
+  <text x="86" y="342" fill="#b9dce3" font-family="Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="2">ISOLATED SANDBOX  ·  HARNESS AGNOSTIC  ·  DURABLE SESSION</text>
+  <rect x="86" y="378" width="270" height="4" rx="2" fill="#f5b84b"/>
+</svg>

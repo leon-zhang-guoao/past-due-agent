@@ -1,0 +1,28 @@
+{
+  "report_date": "2026-09-30",
+  "service_levels": [
+    { "week": "2026-W36", "warehouse": "Dallas", "orders": 18420, "on_time_pct": 96.8, "backlog": 210 },
+    { "week": "2026-W37", "warehouse": "Dallas", "orders": 19110, "on_time_pct": 95.9, "backlog": 340 },
+    { "week": "2026-W38", "warehouse": "Dallas", "orders": 19750, "on_time_pct": 93.7, "backlog": 670 },
+    { "week": "2026-W36", "warehouse": "Toronto", "orders": 6240, "on_time_pct": 95.2, "backlog": 95 },
+    { "week": "2026-W37", "warehouse": "Toronto", "orders": 6530, "on_time_pct": 94.6, "backlog": 140 },
+    { "week": "2026-W38", "warehouse": "Toronto", "orders": 6890, "on_time_pct": 91.8, "backlog": 420 }
+  ],
+  "incident_flow": [
+    { "from": "Late shipment detected", "to": "Warehouse supervisor", "count": 68 },
+    { "from": "Warehouse supervisor", "to": "Carrier escalation", "count": 31 },
+    { "from": "Warehouse supervisor", "to": "Inventory investigation", "count": 24 },
+    { "from": "Carrier escalation", "to": "Customer communication", "count": 31 },
+    { "from": "Inventory investigation", "to": "Customer communication", "count": 17 },
+    { "from": "Customer communication", "to": "Close incident", "count": 48 }
+  ],
+  "escalation_policy": {
+    "watch": "on_time_pct < 95 for one week",
+    "trigger": "on_time_pct < 94 or backlog > 500",
+    "required_action": "Escalate to regional operations director within four business hours"
+  },
+  "current_assessment": [
+    { "warehouse": "Dallas", "status": "TRIGGERED", "primary_issue": "Backlog above 500" },
+    { "warehouse": "Toronto", "status": "TRIGGERED", "primary_issue": "On-time delivery below 94%" }
+  ]
+}

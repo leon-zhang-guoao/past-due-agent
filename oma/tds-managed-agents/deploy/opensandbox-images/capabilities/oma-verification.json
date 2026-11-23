@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "profile": "oma-verification",
+  "runtimes": [
+    "Node.js 22",
+    "npm",
+    "Python 3",
+    "pip",
+    "venv",
+    "Bash"
+  ],
+  "tools": [
+    "Playwright Test 1.59.1",
+    "Playwright Agent CLI 0.1.22",
+    "Python Playwright",
+    "@playwright/mcp package (not connected)",
+    "git",
+    "curl",
+    "jq",
+    "ripgrep"
+  ],
+  "browser": [
+    "Chromium for Playwright Test",
+    "Chromium for Playwright Agent CLI",
+    "headless Web UI automation",
+    "mobile Web emulation"
+  ],
+  "file_formats": [
+    "file",
+    "tar",
+    "gzip",
+    "bzip2",
+    "xz",
+    "zip",
+    "unzip",
+    "SHA-256"
+  ],
+  "network_clients": [
+    "curl HTTP/HTTPS",
+    "git",
+    "ssh",
+    "sftp",
+    "sshpass (password authentication)",
+    "scp",
+    "rsync over SSH"
+  ],
+  "intended_use": [
+    "Web UI E2E and regression",
+    "user acceptance and QC",
+    "API setup and file assertions"
+  ],
+  "limitations": [
+    "No native Android/iOS simulator",
+    "MCP service not wired to OMA",
+    "No malware scanner or enforced safe extraction"
+  ]
+}

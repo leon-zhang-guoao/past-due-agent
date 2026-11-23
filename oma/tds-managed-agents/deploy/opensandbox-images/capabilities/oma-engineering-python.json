@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "profile": "oma-engineering-python",
+  "runtimes": [
+    "Python 3.12",
+    "pip",
+    "venv"
+  ],
+  "tools": [
+    "NumPy 2.5.4",
+    "pandas 3.0.6",
+    "openpyxl 3.1.5",
+    "git",
+    "curl",
+    "jq",
+    "ripgrep",
+    "C/C++ build tools"
+  ],
+  "browser": [],
+  "file_formats": [
+    "file",
+    "tar",
+    "gzip",
+    "bzip2",
+    "xz",
+    "zip",
+    "unzip",
+    "SHA-256"
+  ],
+  "network_clients": [
+    "curl HTTP/HTTPS",
+    "git",
+    "ssh",
+    "sftp",
+    "scp",
+    "rsync over SSH"
+  ],
+  "intended_use": [
+    "Python engineering",
+    "data and file processing",
+    "API verification"
+  ],
+  "limitations": [
+    "Project-created venv does not inherit image packages",
+    "No browser",
+    "No malware scanner or enforced safe extraction"
+  ]
+}

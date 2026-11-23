@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "profile": "oma-engineering-rust",
+  "runtimes": [
+    "Rust 1.99.0",
+    "Cargo",
+    "rustup"
+  ],
+  "tools": [
+    "rustfmt",
+    "clippy",
+    "serde",
+    "serde_json",
+    "tokio",
+    "reqwest",
+    "anyhow",
+    "thiserror",
+    "tracing",
+    "tracing-subscriber",
+    "clap",
+    "csv",
+    "tempfile",
+    "regex",
+    "C/C++ linker",
+    "pkg-config",
+    "OpenSSL headers"
+  ],
+  "browser": [],
+  "file_formats": [
+    "file",
+    "tar",
+    "gzip",
+    "bzip2",
+    "xz",
+    "zip",
+    "unzip",
+    "SHA-256"
+  ],
+  "network_clients": [
+    "curl HTTP/HTTPS",
+    "git",
+    "ssh",
+    "sftp",
+    "scp",
+    "rsync over SSH"
+  ],
+  "intended_use": [
+    "Rust engineering",
+    "unit and integration tests",
+    "CLI and backend development"
+  ],
+  "limitations": [
+    "Crates are source-cached; projects still need Cargo.toml/Cargo.lock",
+    "No browser",
+    "No malware scanner or enforced safe extraction"
+  ]
+}

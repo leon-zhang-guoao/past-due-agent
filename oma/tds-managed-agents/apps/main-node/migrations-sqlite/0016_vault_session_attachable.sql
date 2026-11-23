@@ -1,0 +1,1 @@
+ALTER TABLE `vaults` ADD COLUMN `session_attachable` INTEGER NOT NULL DEFAULT 1;

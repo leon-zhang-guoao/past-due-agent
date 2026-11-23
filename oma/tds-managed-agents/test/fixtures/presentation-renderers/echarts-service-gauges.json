@@ -1,0 +1,14 @@
+{
+  "report": { "title": "Customer operations scorecard", "as_of": "2026-09-30" },
+  "metrics": [
+    { "name": "On-time delivery", "value": 93.7, "target": 95, "unit": "%", "status": "AT_RISK" },
+    { "name": "Order fill rate", "value": 98.6, "target": 98, "unit": "%", "status": "ON_TRACK" },
+    { "name": "First response SLA", "value": 87.4, "target": 90, "unit": "%", "status": "AT_RISK" },
+    { "name": "Inventory accuracy", "value": 99.3, "target": 99, "unit": "%", "status": "ON_TRACK" }
+  ],
+  "monthly_history": [
+    { "month": "2026-07", "on_time_delivery": 96.8, "fill_rate": 98.9, "response_sla": 91.8, "inventory_accuracy": 99.4 },
+    { "month": "2026-08", "on_time_delivery": 95.9, "fill_rate": 98.8, "response_sla": 89.6, "inventory_accuracy": 99.2 },
+    { "month": "2026-09", "on_time_delivery": 93.7, "fill_rate": 98.6, "response_sla": 87.4, "inventory_accuracy": 99.3 }
+  ]
+}

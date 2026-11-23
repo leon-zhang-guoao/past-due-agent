@@ -1,0 +1,37 @@
+{
+  "report": {
+    "title": "North America commercial performance — Q3 FY2026",
+    "currency": "USD",
+    "period": "2026-07 through 2026-09"
+  },
+  "monthly_revenue": [
+    { "month": "2026-07", "region": "US", "revenue_m": 12.4, "target_m": 12.0, "margin_pct": 18.1 },
+    { "month": "2026-08", "region": "US", "revenue_m": 13.1, "target_m": 12.5, "margin_pct": 18.4 },
+    { "month": "2026-09", "region": "US", "revenue_m": 12.7, "target_m": 13.0, "margin_pct": 17.2 },
+    { "month": "2026-07", "region": "CA", "revenue_m": 3.8, "target_m": 3.6, "margin_pct": 16.2 },
+    { "month": "2026-08", "region": "CA", "revenue_m": 4.1, "target_m": 3.9, "margin_pct": 16.7 },
+    { "month": "2026-09", "region": "CA", "revenue_m": 3.6, "target_m": 4.0, "margin_pct": 14.8 },
+    { "month": "2026-07", "region": "MX", "revenue_m": 1.9, "target_m": 2.0, "margin_pct": 13.5 },
+    { "month": "2026-08", "region": "MX", "revenue_m": 2.2, "target_m": 2.1, "margin_pct": 13.9 },
+    { "month": "2026-09", "region": "MX", "revenue_m": 2.0, "target_m": 2.3, "margin_pct": 12.6 }
+  ],
+  "sales_funnel": [
+    { "stage": "Qualified pipeline", "opportunities": 1240, "value_m": 98.5 },
+    { "stage": "Solution review", "opportunities": 780, "value_m": 66.8 },
+    { "stage": "Commercial review", "opportunities": 410, "value_m": 39.2 },
+    { "stage": "Closed won", "opportunities": 196, "value_m": 21.7 }
+  ],
+  "channel_flow": [
+    { "source": "Enterprise", "target": "Cloud", "value_m": 15.6 },
+    { "source": "Enterprise", "target": "Endpoint", "value_m": 8.3 },
+    { "source": "Mid-market", "target": "Cloud", "value_m": 7.2 },
+    { "source": "Mid-market", "target": "Endpoint", "value_m": 5.1 },
+    { "source": "Public sector", "target": "Cloud", "value_m": 3.4 },
+    { "source": "Public sector", "target": "Endpoint", "value_m": 1.9 }
+  ],
+  "executive_notes": [
+    "Canada is below September target and has the largest month-over-month margin decline.",
+    "Commercial review to closed-won conversion is 47.8%; solution review to commercial review is the largest volume drop.",
+    "Cloud accounts for 65.8% of channel-flow value."
+  ]
+}

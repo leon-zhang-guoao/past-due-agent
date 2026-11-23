@@ -1,0 +1,25 @@
+snapshot_date,country,business_unit,vendor_id,vendor_name,owner,aging_bucket,open_lines,past_due_lines,past_due_ratio,exposure_usd,risk_score,risk_category,recommended_action,status
+2026-08-27,US,Consumer Electronics,V-1001,Northstar Components,Alice Chen,0-30,18240,1940,0.1064,1240000,42,Medium,Review next payment run,NORMAL
+2026-08-27,US,Consumer Electronics,V-1002,Pacific Circuit Works,Ben Ortiz,31-60,13210,2860,0.2165,1830000,76,High,Escalate supplier commitment,TRIGGERED
+2026-08-27,US,Consumer Electronics,V-1003,Metro Assembly Co.,Alice Chen,61-90,8650,2250,0.2601,975000,88,Critical,Executive supplier call,TRIGGERED
+2026-08-27,US,Industrial Solutions,V-1004,Blue Ridge Logistics,Dana Park,0-30,24180,1490,0.0616,690000,24,Low,Monitor,NORMAL
+2026-08-27,US,Industrial Solutions,V-1005,Granite Fabrication,Ben Ortiz,31-60,11980,2120,0.1769,1110000,68,High,Confirm recovery plan,WATCH
+2026-08-27,US,Industrial Solutions,V-1006,Vertex Plastics,Evan Brooks,91+,6340,2480,0.3912,1480000,95,Critical,Place shipment hold review,TRIGGERED
+2026-08-27,US,Cloud Services,V-1007,Aurora Systems,Evan Brooks,0-30,27490,2210,0.0804,2150000,35,Medium,Review disputed invoices,NORMAL
+2026-08-27,US,Cloud Services,V-1008,Redwood Data Supply,Dana Park,31-60,9150,1960,0.2142,1290000,74,High,Assign collections owner,TRIGGERED
+2026-08-27,US,Cloud Services,V-1009,Silverline Networks,Alice Chen,61-90,7780,1780,0.2288,860000,79,High,Validate credit memo timing,TRIGGERED
+2026-08-27,US,Healthcare,V-1010,Meridian Medical,Ben Ortiz,0-30,20840,1750,0.0840,1070000,31,Medium,Monitor,NORMAL
+2026-08-27,US,Healthcare,V-1011,Harbor Clinical Supply,Evan Brooks,31-60,11220,2430,0.2166,1410000,77,High,Escalate account review,TRIGGERED
+2026-08-27,US,Healthcare,V-1012,Atlas Diagnostics,Dana Park,91+,5220,2070,0.3966,920000,96,Critical,Executive supplier call,TRIGGERED
+2026-08-27,CA,Consumer Electronics,V-2001,Maple Circuitry,Fiona Li,0-30,3940,470,0.1193,260000,38,Medium,Review next payment run,NORMAL
+2026-08-27,CA,Consumer Electronics,V-2002,Quebec Assembly Group,Gary Singh,31-60,2870,670,0.2334,410000,78,High,Confirm recovery plan,TRIGGERED
+2026-08-27,CA,Consumer Electronics,V-2003,Great Lakes Components,Fiona Li,61-90,1840,610,0.3315,335000,91,Critical,Executive supplier call,TRIGGERED
+2026-08-27,CA,Industrial Solutions,V-2004,Northland Freight,Hana Kim,0-30,4890,390,0.0798,195000,27,Low,Monitor,NORMAL
+2026-08-27,CA,Industrial Solutions,V-2005,Ontario Precision,Gary Singh,31-60,2680,590,0.2201,370000,75,High,Assign collections owner,TRIGGERED
+2026-08-27,CA,Industrial Solutions,V-2006,Frontier Polymer,Hana Kim,91+,1450,530,0.3655,455000,94,Critical,Place shipment hold review,TRIGGERED
+2026-08-27,CA,Cloud Services,V-2007,Boreal Data Services,Fiona Li,0-30,5210,510,0.0979,290000,33,Medium,Review disputed invoices,NORMAL
+2026-08-27,CA,Cloud Services,V-2008,Capital Network Supply,Gary Singh,31-60,2430,600,0.2469,430000,82,High,Escalate supplier commitment,TRIGGERED
+2026-08-27,CA,Cloud Services,V-2009,West Coast Systems,Hana Kim,61-90,1970,530,0.2690,390000,86,Critical,Validate credit memo timing,TRIGGERED
+2026-08-27,CA,Healthcare,V-2010,Maple Medical Trade,Fiona Li,0-30,3360,310,0.0923,210000,29,Low,Monitor,NORMAL
+2026-08-27,CA,Healthcare,V-2011,St. Lawrence Clinical,Gary Singh,31-60,1820,450,0.2473,325000,81,High,Escalate account review,TRIGGERED
+2026-08-27,CA,Healthcare,V-2012,Prairie Diagnostics,Hana Kim,91+,1190,460,0.3866,405000,97,Critical,Executive supplier call,TRIGGERED

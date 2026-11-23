@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "profile": "oma-engineering-clojure",
+  "runtimes": [
+    "JDK 21",
+    "Clojure CLI 1.12.6.1673",
+    "Babashka 1.13.226",
+    "Leiningen 2.13.0"
+  ],
+  "tools": [
+    "clojure",
+    "bb",
+    "lein",
+    "rlwrap",
+    "git",
+    "curl",
+    "jq",
+    "ripgrep"
+  ],
+  "browser": [],
+  "file_formats": [
+    "file",
+    "tar",
+    "gzip",
+    "bzip2",
+    "xz",
+    "zip",
+    "unzip",
+    "SHA-256"
+  ],
+  "network_clients": [
+    "curl HTTP/HTTPS",
+    "git",
+    "ssh",
+    "sftp",
+    "scp",
+    "rsync over SSH"
+  ],
+  "intended_use": [
+    "Clojure engineering",
+    "deps.edn and project.clj projects",
+    "JVM service tests"
+  ],
+  "limitations": [
+    "Project JVM libraries need deps.edn/project.clj and Maven access/cache",
+    "No browser",
+    "No malware scanner or enforced safe extraction"
+  ]
+}

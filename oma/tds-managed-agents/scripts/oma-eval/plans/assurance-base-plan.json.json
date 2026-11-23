@@ -1,0 +1,13 @@
+{
+  "name": "assurance-base",
+  "description": "Validate Deployment Snapshot and Assurance Report without unresolved Skill or MCP evidence.",
+  "configuration": {
+    "harness": "default",
+    "model": "azure-gpt-5.4-mini",
+    "sandbox": "opensandbox",
+    "topology": "single",
+    "skill": false,
+    "mcp": false
+  },
+  "case_files": ["base.json"]
+}

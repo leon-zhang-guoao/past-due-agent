@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install a skill · OMA design prototype</title>
+  <style>
+    :root { color-scheme: light; font-family: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1e2329; background: #f5f7f8; font-size: 14px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #82a5d6; outline-offset: 2px; }
+    .shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { padding: 26px 16px; display: flex; flex-direction: column; gap: 32px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 17px; font-weight: 700; padding: 0 8px; }
+    .mark { color: #466c82; font-size: 23px; line-height: 1; }
+    .workspace { margin: 20px 4px 0; padding: 11px 12px; border: 1px solid #dfe4e7; border-radius: 8px; background: #fff; }
+    .workspace small, .muted { color: #66727c; }
+    .workspace strong, .workspace small { display: block; }
+    .workspace strong { margin-top: 4px; font-weight: 600; }
+    .nav-label { color: #84909a; font-size: 12px; margin: 0 10px 8px; }
+    .nav-item { padding: 10px 12px; color: #5c6872; border-radius: 7px; margin: 2px 0; }
+    .nav-item.active { color: #1d303d; background: #e7ecef; font-weight: 600; }
+    .nav-icon { display: inline-block; width: 25px; color: #687d89; }
+    .bottom { margin-top: auto; color: #697681; padding: 0 10px; }
+    .main { min-width: 0; display: flex; flex-direction: column; }
+    .topbar { height: 56px; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; color: #64717b; }
+    .topbar strong { color: #27333b; font-weight: 600; }
+    .prototype { font-size: 12px; color: #745d21; background: #fbf5df; border: 1px solid #ece1b7; padding: 5px 9px; border-radius: 5px; }
+    .sheet { background: #fff; border: 1px solid #e5e9eb; border-radius: 14px; margin: 0 8px 8px 0; min-height: calc(100vh - 64px); padding: 34px 40px 52px; }
+    .content { max-width: 1120px; margin: auto; }
+    .breadcrumb { display: flex; gap: 10px; color: #75828b; font-size: 13px; margin-bottom: 30px; }
+    .breadcrumb a { color: inherit; text-decoration: none; }
+    .breadcrumb span:last-child { color: #303c45; }
+    .title-row { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; }
+    h1 { font-size: 25px; line-height: 1.2; margin: 0; letter-spacing: -.025em; }
+    h2 { font-size: 16px; line-height: 1.35; margin: 0; }
+    p { line-height: 1.5; }
+    .subtitle { color: #687680; margin: 9px 0 0; }
+    .demo-note { margin: 26px 0; padding: 12px 15px; background: #f6f8f9; border-left: 3px solid #9daeb8; color: #596873; line-height: 1.5; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 296px; gap: 40px; margin-top: 34px; align-items: start; }
+    .section + .section { margin-top: 34px; padding-top: 30px; border-top: 1px solid #edf0f1; }
+    .section-copy { color: #687680; margin: 6px 0 22px; }
+    label { font-weight: 600; display: block; margin-bottom: 8px; }
+    .field-row { display: flex; gap: 10px; }
+    input, select { width: 100%; height: 42px; border: 1px solid #cfd7dc; border-radius: 7px; background: #fff; color: #1e2930; padding: 0 12px; }
+    input::placeholder { color: #97a2aa; }
+    .hint { color: #76828b; font-size: 12px; margin: 8px 0 0; }
+    .btn { white-space: nowrap; border: 1px solid #cfd7dc; border-radius: 7px; background: white; padding: 0 16px; min-height: 40px; color: #26343d; font-weight: 600; }
+    .btn:hover { background: #f3f6f7; }
+    .btn.primary { background: #243c4a; border-color: #243c4a; color: white; }
+    .btn.primary:hover { background: #345665; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .candidate { border: 1px solid #d5dfe3; border-radius: 9px; padding: 16px; margin-top: 14px; display: flex; gap: 13px; align-items: flex-start; }
+    .candidate input { width: 16px; height: 16px; margin: 3px 0 0; accent-color: #345f71; }
+    .candidate label { margin: 0; flex: 1; cursor: pointer; }
+    .candidate-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .candidate p { margin: 6px 0 0; font-weight: 400; color: #65747e; font-size: 13px; }
+    .candidate .path { overflow-wrap: anywhere; color: #85919a; font-size: 12px; }
+    .tag { font-size: 11px; font-weight: 600; color: #50636d; background: #edf2f3; border-radius: 4px; padding: 4px 7px; white-space: nowrap; }
+    .status { padding: 15px 0; display: flex; gap: 12px; border-bottom: 1px solid #edf0f1; }
+    .status-icon { width: 19px; height: 19px; flex: 0 0 19px; display: grid; place-items: center; border: 1px solid #9baab2; border-radius: 50%; color: #71818b; font-size: 12px; }
+    .status-icon.warn { color: #8a6422; border-color: #cdbf93; }
+    .status strong { font-size: 13px; font-weight: 600; }
+    .status p { margin: 4px 0 0; color: #6c7982; font-size: 12px; }
+    .aside { border-left: 1px solid #e8edef; padding-left: 28px; }
+    .aside h2 { margin-bottom: 17px; }
+    .facts { margin: 0; }
+    .facts div { margin-bottom: 19px; }
+    .facts dt { font-size: 12px; color: #7a8790; margin-bottom: 5px; }
+    .facts dd { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+    .aside-note { margin-top: 27px; padding-top: 22px; border-top: 1px solid #e8edef; color: #6a7983; font-size: 13px; }
+    .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 28px; }
+    .result { margin-top: 14px; padding: 12px 14px; background: #f4f7f8; border-radius: 7px; color: #52636d; }
+    .hidden { display: none; }
+    @media (max-width: 900px) { .shell { grid-template-columns: 1fr; } .sidebar { display: none; } .sheet { margin: 0; border-radius: 0; min-height: calc(100vh - 56px); } .layout { grid-template-columns: 1fr; gap: 30px; } .aside { border-left: 0; border-top: 1px solid #e8edef; padding: 24px 0 0; } .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+    @media (max-width: 540px) { .topbar { padding: 0 18px; } .sheet { padding: 25px 20px 40px; } .breadcrumb { margin-bottom: 24px; } .field-row { flex-direction: column; } .field-row .btn { width: 100%; } .title-row { display: block; } .facts { grid-template-columns: 1fr; } .actions { flex-direction: column-reverse; } .actions .btn { width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Product navigation">
+      <div><div class="brand"><span class="mark" aria-hidden="true">◈</span> Open Managed Agents</div><div class="workspace"><small>Workspace</small><strong>Current workspace</strong></div></div>
+      <div><p class="nav-label">Build</p><div class="nav-item"><span class="nav-icon">◇</span>Agents</div><div class="nav-item"><span class="nav-icon">▤</span>Sessions</div><div class="nav-item active"><span class="nav-icon">◈</span>Skills</div><div class="nav-item"><span class="nav-icon">▣</span>Environments</div></div>
+      <div><p class="nav-label">Manage</p><div class="nav-item"><span class="nav-icon">⌘</span>Connections</div><div class="nav-item"><span class="nav-icon">◫</span>Vaults</div></div>
+      <div class="bottom">Settings</div>
+    </aside>
+    <main class="main">
+      <div class="topbar"><strong>Skills</strong><span class="prototype">Design prototype</span></div>
+      <div class="sheet"><div class="content">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="#source">Skills</a><span aria-hidden="true">/</span><span>Install from GitHub</span></nav>
+        <div class="title-row"><div><h1>Install from GitHub</h1><p class="subtitle">Bring a skill into your workspace for your agents to use.</p></div><button class="btn" type="button" id="reset">Start over</button></div>
+        <div class="demo-note"><strong>Interactive design preview.</strong> Repository details and security results below are illustrative. This prototype does not connect to GitHub, scan files, or install a skill.</div>
+        <div class="layout">
+          <div>
+            <section class="section" id="source"><h2>GitHub repository</h2><p class="section-copy">Enter a public repository or a link to a skill directory.</p>
+              <form id="source-form"><label for="repository">Repository or URL</label><div class="field-row"><input id="repository" name="repository" autocomplete="off" placeholder="owner/repository or GitHub URL" required><button class="btn primary" type="submit">Find skills</button></div><p class="hint" id="source-hint">For example, cathrynlavery/diagram-design</p></form>
+            </section>
+            <section class="section hidden" id="selection" aria-live="polite"><h2>Choose a skill</h2><p class="section-copy">Select a skill to review its contents and checks.</p><div class="candidate"><input type="radio" id="skill-choice" name="skill" checked><label for="skill-choice"><span class="candidate-title"><strong>diagram-design</strong><span class="tag">Example</span></span><p>Design diagrams and visual explanations for common technical workflows.</p><p class="path">skills/diagram-design/SKILL.md</p></label></div><div class="actions"><button class="btn primary" id="review" type="button">Review skill</button></div></section>
+            <section class="section hidden" id="checks" aria-live="polite"><h2>Review before installing</h2><p class="section-copy">The real import will check the exact files from the selected commit.</p><label for="example-status">Example check result</label><select id="example-status"><option value="advisory">Advisory finding</option><option value="blocked">Blocked finding</option></select><div class="status"><span class="status-icon warn">!</span><div><strong id="security-title">T1 · Review recommended</strong><p id="security-detail">Example: the skill contains a script. This is an illustrative result; no scan has been run.</p></div></div><div class="status"><span class="status-icon warn">!</span><div><strong>Runtime compatibility</strong><p>Scripts, commands and external tools need a compatibility review before use in OMA.</p></div></div><div class="status"><span class="status-icon">◇</span><div><strong>Workspace access</strong><p>Installing makes a Skill available to bind to an Agent. Existing sessions keep their configuration.</p></div></div><div style="margin-top:22px"><label for="visibility">Visibility</label><select id="visibility"><option>Workspace</option><option>Private</option></select></div><div class="actions"><button class="btn" id="back" type="button">Back</button><button class="btn primary" id="install" type="button">Install skill</button></div><div class="result hidden" id="result" role="status">Prototype only: no skill was installed. The production flow will require successful checks before installation.</div></section>
+          </div>
+          <aside class="aside" aria-label="Installation details"><h2>Installation details</h2><dl class="facts"><div><dt>Source</dt><dd id="detail-source">Enter a repository to begin</dd></div><div><dt>Skill</dt><dd id="detail-skill">Not selected</dd></div><div><dt>Commit</dt><dd>Resolved during review</dd></div><div><dt>Destination</dt><dd>Current workspace</dd></div></dl><div class="aside-note"><strong>Before installation</strong><p>OMA will inspect the skill’s files, surface findings and show any compatibility considerations for your review.</p></div></aside>
+        </div>
+      </div></div>
+    </main>
+  </div>
+  <script>
+    const source = document.querySelector('#repository');
+    const selection = document.querySelector('#selection');
+    const checks = document.querySelector('#checks');
+    const result = document.querySelector('#result');
+    document.querySelector('#source-form').addEventListener('submit', event => {
+      event.preventDefault();
+      document.querySelector('#detail-source').textContent = source.value.trim();
+      document.querySelector('#detail-skill').textContent = 'Not selected';
+      selection.classList.remove('hidden'); checks.classList.add('hidden'); result.classList.add('hidden');
+      selection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    document.querySelector('#review').addEventListener('click', () => {
+      document.querySelector('#detail-skill').textContent = 'diagram-design (example)';
+      checks.classList.remove('hidden'); result.classList.add('hidden');
+      checks.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    document.querySelector('#back').addEventListener('click', () => { checks.classList.add('hidden'); selection.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+    document.querySelector('#example-status').addEventListener('change', event => {
+      const blocked = event.target.value === 'blocked';
+      document.querySelector('#security-title').textContent = blocked ? 'BLOCK · Must be resolved' : 'T1 · Review recommended';
+      document.querySelector('#security-detail').textContent = blocked ? 'Example: a possible credential was found. Remove it and run the checks again. No scan has been run.' : 'Example: the skill contains a script. This is an illustrative result; no scan has been run.';
+      document.querySelector('#install').disabled = blocked;
+      result.classList.add('hidden');
+    });
+    document.querySelector('#install').addEventListener('click', () => { result.classList.remove('hidden'); });
+    document.querySelector('#reset').addEventListener('click', () => { source.value = ''; selection.classList.add('hidden'); checks.classList.add('hidden'); result.classList.add('hidden'); document.querySelector('#detail-source').textContent = 'Enter a repository to begin'; document.querySelector('#detail-skill').textContent = 'Not selected'; source.focus(); });
+  </script>
+</body>
+</html>

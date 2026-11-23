@@ -1,0 +1,98 @@
+# Open Managed Agents — reviewed public LLM reference
+
+## Purpose and scope
+
+This document is a stable, on-premise-facing explanation of public OMA
+concepts. It is intentionally curated. It is not a dump of the repository,
+database schema, deployment secrets, internal paths, debug endpoints, or
+provider-specific private implementation.
+
+## Documentation layers
+
+Use `user-guide.md` for business-user workflows, `operations-guide.md` for
+on-premise runtime and recovery, `development-guide.md` for Harness and resource
+boundaries, `sdk-reference.md` for client integration, `architecture-design.md`
+for design decisions, and `capability-catalog.md` for a capability inventory.
+This file is the detailed LLM-oriented synthesis of those reviewed modules.
+
+## The platform model
+
+An Agent is a versioned configuration containing a model, system instructions,
+tools, Skills, optional MCP servers, Harness, and optional response renderers.
+Updating an Agent creates a new version; Sessions already created remain bound
+to their original version. A Session is the durable, recoverable conversation
+and its append-only event history is the source of truth. An Environment defines
+the execution context, dependencies, networking policy, image, and runtime
+choice used by sandbox-backed work. A Harness supplies the agent loop; OMA
+continues to own Session lifecycle, access, resource mounting, and event history.
+
+## On-premise execution choices
+
+Quick Start is the built-in local subprocess path for bounded local execution.
+An isolated Environment is executed through an environment-scoped sandbox-worker.
+Main Node durably assigns work; the worker leases it, provisions or attaches an
+isolated sandbox, runs approved tools, sends heartbeats, and releases the lease.
+OpenShell and OpenSandbox are provider adapters behind that worker boundary.
+
+A Local Runtime is different: it is a user-registered local machine/daemon that
+can run an ACP-compatible local Agent process. It is not the same thing as an
+isolated sandbox-worker. The selected runtime is not silently replaced by Quick
+Start if it is unavailable.
+
+The worker runtime profile describes the actual provider, usable home/work/Skills
+directories, and supported operations. Agents must use the supplied runtime
+context and attachment manifest rather than assuming a path or scanning a host
+root. A capability fingerprint prevents an Environment from being used by an
+incompatible worker image, policy, or runtime configuration. Heartbeat and lease
+state are liveness evidence; a stale worker record alone does not prove that the
+host process is dead. Interrupt fences the active work and propagates cancellation
+to the current operation; the event history records the result.
+
+## Files and document analysis
+
+Uploaded files are mounted into the Session sandbox. They should be read using
+the standard local tools and the path described by the attachment manifest. A
+file ID is an identifier, not a second logical input. Use one manifest entry per
+logical file so aliases are not analyzed twice.
+
+Built-in document capabilities cover PDF, Word, Excel, and PowerPoint. Markdown,
+EML, and CSV are ordinary local-file inputs. Model providers differ in native
+file-part MIME support, so OMA's safe path is mounting files and using sandbox
+tools; an assistant should report an unavailable format rather than guess.
+
+## Skills, connections, and presentation
+
+Skills are reviewed, versioned instructions and supporting files. OMA selects and
+mounts them; a Harness may add its own discovery/activation behavior within that
+boundary. MCP servers expose approved external tools and can restrict tool names.
+Vault credentials are resolved through the authorized outbound path and are not
+placed in prompts, ordinary files, or sandbox environment variables. CLI command
+secrets follow the same boundary and depend on the selected runtime image/policy.
+
+Response renderers are optional presentation adapters. An enabled adapter may
+receive a valid renderer payload, but Markdown remains the fallback. A rich
+presentation needs an enabled renderer and readable fallback Markdown; a failed
+render must not replace the normal Agent response.
+
+## Evaluation, Ask OMA, and workflows
+
+An Evaluation Plan defines repeatable prompts, assertions, and evidence. An
+Evaluation Run preserves results for review and comparison; it does not replace
+Session history. Ask OMA is a restricted platform-owned Agent. Its read capability
+can explain public OMA behavior and analyze explicitly authorized evidence, but
+has no general workspace, MCP, Vault, or external-action access. Business Builder
+turns a brief or one requirement document into an editable Agent Package draft.
+The user reviews missing tools, Skills, connections, approvals, Environment, and
+output format before validation and explicit publication.
+
+Use a direct restricted Session for a bounded explanation or draft. Use Temporal
+only when the operation is genuinely durable, long-running, retryable, or
+multi-step and benefits from durable state, signals, or recovery. The availability
+of Temporal alone is not a reason to start a workflow.
+
+## Safety and limits
+
+OMA should distinguish observed facts, hypotheses, and missing evidence. It must
+not claim access to unsupplied workspace data, secrets, logs, or outcomes. It
+should not expose internal paths, database schema, secret-storage details, debug
+interfaces, unreviewed experimental behavior, or provider-private details.

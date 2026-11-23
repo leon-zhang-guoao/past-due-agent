@@ -1,0 +1,106 @@
+[
+  {
+    "id": "overview",
+    "start": 0.0,
+    "end": 6.0,
+    "title": "One request. A complete Agent execution story.",
+    "caption": "Open Managed Agents \u00b7 On-premise architecture",
+    "objective": "Establish the deployment and one-request story",
+    "camera": {
+      "scale": 0.9,
+      "x": 96,
+      "y": 0
+    },
+    "focus": []
+  },
+  {
+    "id": "input",
+    "start": 6.0,
+    "end": 15.0,
+    "title": "01 / A Session begins with durable input.",
+    "caption": "The API persists the message. The Session Execution Worker claims it.",
+    "objective": "Explain durable input and frozen configuration",
+    "camera": {
+      "scale": 1.12,
+      "x": -30,
+      "y": -100
+    },
+    "focus": [
+      "client",
+      "api",
+      "config",
+      "log",
+      "harness"
+    ]
+  },
+  {
+    "id": "reason",
+    "start": 15.0,
+    "end": 24.0,
+    "title": "02 / The Harness drives the Agent turn.",
+    "caption": "History and configuration shape each model call.",
+    "objective": "Show model request / response and in-process Harness",
+    "camera": {
+      "scale": 1.18,
+      "x": -380,
+      "y": -70
+    },
+    "focus": [
+      "harness",
+      "model",
+      "config"
+    ]
+  },
+  {
+    "id": "tools",
+    "start": 24.0,
+    "end": 34.5,
+    "title": "03 / Tools cross an execution boundary.",
+    "caption": "Queued commands run in the sandbox. Results return to the Harness.",
+    "objective": "Explain two worker roles and command/result causality",
+    "camera": {
+      "scale": 1.15,
+      "x": -405,
+      "y": -80
+    },
+    "focus": [
+      "harness",
+      "ops",
+      "worker",
+      "sandbox"
+    ]
+  },
+  {
+    "id": "events",
+    "start": 34.5,
+    "end": 41.25,
+    "title": "04 / The execution becomes observable.",
+    "caption": "Events persist throughout the turn. Live token deltas are transient.",
+    "objective": "Separate durable event publishing from ephemeral streaming",
+    "camera": {
+      "scale": 1.12,
+      "x": -95,
+      "y": -105
+    },
+    "focus": [
+      "harness",
+      "log",
+      "hub",
+      "client"
+    ]
+  },
+  {
+    "id": "close",
+    "start": 41.25,
+    "end": 45.0,
+    "title": "One request. From input to execution to insight.",
+    "caption": "Durable sessions \u00b7 Pluggable harnesses \u00b7 Isolated sandbox \u00b7 Live observability",
+    "objective": "Reassemble the architecture and hold a readable final frame",
+    "camera": {
+      "scale": 0.9,
+      "x": 96,
+      "y": 0
+    },
+    "focus": []
+  }
+]

@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:05,000
+An Agent is investigating orders that may miss their delivery date.
+
+2
+00:00:05,000 --> 00:00:10,000
+Then the process stops before the work is delivered.
+
+3
+00:00:10,000 --> 00:00:17,000
+The Session does not disappear. Its committed work is already in the event trail.
+
+4
+00:00:17,000 --> 00:00:28,000
+On restart, OMA finds the unfinished turn and reconciles it into a consistent Session.
+
+5
+00:00:28,000 --> 00:00:38,000
+The operator can see exactly where the run stopped.
+
+6
+00:00:38,000 --> 00:00:48,000
+The operator continues the same Session with its durable history intact.
+
+7
+00:00:48,000 --> 00:01:01,000
+The Agent completes the investigation and connects its answer to evidence.
+
+8
+00:01:01,000 --> 00:01:08,000
+The business gets the answer. The team keeps the run record.
+
+9
+00:01:08,000 --> 00:01:15,000
+Run agents where your systems live.

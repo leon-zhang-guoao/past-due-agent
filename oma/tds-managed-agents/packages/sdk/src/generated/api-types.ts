@@ -1,0 +1,1573 @@
+// @generated — do not edit directly.
+// Source: packages/api-types/src/types.ts
+
+// --- Model Card ---
+
+export interface ModelCard {
+  id: string;
+  /** Tenant-unique handle. Agents reference cards via `agent.model = card.model_id`. */
+  model_id: string;
+  /** LLM string sent to the provider on each turn (e.g. "claude-sonnet-4-6"). */
+  model: string;
+  provider: string;             // API compat: "ant" | "oai" | "ant-compatible" | "oai-compatible" | "oai-responses-compatible" | "azure-openai" | "google"
+  api_key_preview?: string; // last 4 chars only, for display
+  base_url?: string;        // custom base URL (including Google-compatible proxies)
+  decisions_url?: string;  // optional full Decisions API URL; defaults to base_url + /decisions
+  custom_headers?: Record<string, string>; // custom HTTP headers
+  supports_decisions?: boolean;
+  is_default?: boolean;
+  created_at: string;
+  updated_at?: string;
+  archived_at?: string;
+}
+
+// --- Agent ---
+
+export interface ToolsetConfig {
+  type: string; // "agent_toolset_20260401"
+  default_config?: {
+    enabled: boolean;
+    permission_policy?: { type: "always_allow" | "always_ask" };
+  };
+  configs?: Array<{
+    name: string;
+    enabled: boolean;
+    permission_policy?: { type: "always_allow" | "always_ask" };
+  }>;
+}
+
+export interface CustomToolConfig {
+  type: "custom";
+  name: string;
+  description: string;
+  input_schema: Record<string, unknown>;
+  /**
+   * Optional third-party interaction UI for supplying this tool's result.
+   * OMA transports this descriptor but does not interpret its payload: the
+   * receiving application must resolve the named adapter from its own
+   * allowlist and retain a safe fallback when it cannot.
+   */
+  interaction?: {
+    renderer: ActionRendererDescriptor;
+  };
+}
+
+/**
+ * A capability reference for a pending-action renderer.  This is deliberately
+ * separate from agent.presentation: it describes operator input while a
+ * session is paused, rather than an Agent response.  The adapter publisher
+ * owns the payload contract.
+ */
+export interface ActionRendererDescriptor {
+  id: string;
+  version: string;
+  mode: "evidence" | "form";
+  payload: unknown;
+  /** Plain-language fallback for clients without the adapter. */
+  fallback_markdown?: string;
+}
+
+export type ToolConfig = ToolsetConfig | CustomToolConfig;
+
+export interface HarnessRuntimeConfig {
+  /** Harness-owned tool/capability switches keyed by manifest tool key. */
+  tools?: Record<string, boolean>;
+}
+
+/** @deprecated Notification delivery now uses a workspace transport at call time. */
+export type NotificationDestinationBinding =
+  | {
+      id: string;
+      name: string;
+      channel: "email";
+      smtp_config_id: string;
+      email_recipients: string[];
+    }
+  | {
+      id: string;
+      name: string;
+      channel: "slack" | "teams";
+      endpoint_id: string;
+    };
+
+export interface AgentConfig {
+  id: string;
+  name: string;
+  model: string | { id: string; speed?: "standard" | "fast" };
+  system: string;
+  tools: ToolConfig[];
+  /** @deprecated Legacy destination bindings are ignored by send_notification. */
+  notification_destinations?: NotificationDestinationBinding[];
+  /** Domains that an always-allow notification tool may email. */
+  notification_allowed_email_domains?: string[];
+  mcp_servers?: Array<{
+    name: string;
+    type: string;
+    /** Required for remote (HTTP/SSE) servers. Optional when `stdio` is set —
+     *  in that case the URL is derived from the spawned process's localhost port. */
+    url?: string;
+    authorization_token?: string;
+    /** Optional names from the upstream tools/list response. When present,
+     *  only these remote tools are registered with the harness. */
+    allowed_tools?: string[];
+    /** Remote tool names that must not be registered. Deny wins when a name
+     *  also appears in allowed_tools. */
+    denied_tools?: string[];
+    /** Spawn this MCP server in the sandbox container. The process binds to
+     *  127.0.0.1:port using its built-in SSE transport, and OMA routes the
+     *  existing HTTP-based MCP tool wiring at it. Lets us host stdio-only
+     *  third-party MCP servers without a separate gateway. */
+    stdio?: {
+      command: string;             // e.g. "uvx"
+      args?: string[];             // e.g. ["my-mcp-server", "--transport", "sse", "--port", "8765"]
+      env?: Record<string, string>;
+      port: number;                // port the server listens on inside the sandbox
+      sse_path?: string;           // default "/sse"
+      ready_timeout_ms?: number;   // default 60000 — how long to wait for the port to bind
+    };
+  }>;
+  skills?: Array<{ skill_id: string; type: string; version?: string }>;
+  callable_agents?: Array<{ type: "agent"; id: string; version?: number }>;
+  /**
+   * Optional auxiliary model used by tools for in-process LLM work
+   * (e.g. web_fetch summarization). Same shape as `model`.
+   * When unset, tools that would benefit from summarization fall back to
+   * returning raw content. Set this to opt into compressed tool results.
+   */
+  aux_model?: string | { id: string; speed?: "standard" | "fast" };
+  harness?: string;
+  /**
+   * Versioned, harness-specific runtime configuration. The outer key is the
+   * harness id so switching harnesses does not destroy another harness's
+   * saved selections.
+   */
+  harness_config?: Record<string, HarnessRuntimeConfig>;
+  /**
+   * When set, agent runs on a user-registered local ACP runtime instead of
+   * OMA's cloud SessionDO loop. `harness` MUST be "acp-proxy" for this to
+   * take effect; SessionDO routes the AcpProxyHarness which proxies via the
+   * RuntimeRoom DO addressed by `runtime_id` to the daemon, which spawns the
+   * ACP child identified by `acp_agent_id` (matching KNOWN_ACP_AGENTS).
+   */
+  runtime_binding?: {
+    runtime_id: string;
+    acp_agent_id: string;
+    /**
+     * Skill ids the user wants HIDDEN from this agent's ACP child. Default
+     * (omitted / empty) = all locally-detected skills allowed. Each id matches
+     * a skill the daemon reported in the runtime hello manifest's
+     * `local_skills[acp_agent_id]`. Daemon enforces by NOT symlinking the
+     * blocked dir into spawn cwd's CLAUDE_CONFIG_DIR.
+     */
+    local_skill_blocklist?: string[];
+  };
+  description?: string;
+  /** Immutable audit actor stamped by the control plane on creation. */
+  created_by?:
+    | { type: "user"; id: string; name?: string | null; email?: string | null }
+    | { type: "api_key"; id: string; name: string }
+    | { type: "app"; id: string; name?: string | null };
+  metadata?: Record<string, unknown>;
+  /** Enables the client-neutral structured response tool. Renderer contracts
+   * are owned by adapter publishers, never by OMA Core. */
+  presentation?: {
+    mode?: "auto" | "off";
+    /** Agent-side allowlist. A renderer is usable only when the client also
+     * advertises the same id/version for the current turn. */
+    renderers?: PresentationRendererCapability[];
+    /** @deprecated Use renderers. Retained to read existing agent versions. */
+    capabilities?: PresentationRendererCapability[];
+  };
+  /**
+   * Opt-in registry of prompt IDs (managed by appendable-prompts subsystem)
+   * to inject as additional system prompt segments at session/turn start.
+   * Resolved by session-do at init; empty/missing = no extra segments.
+   */
+  appendable_prompts?: string[];
+  /**
+   * Opt-in built-in delegation tool. When true, the harness exposes a
+   * `general_subagent(task)` tool that spawns a generic sub-agent thread
+   * (reserved id "general"). The sub-agent inherits this agent's model
+   * + sandbox, runs with a generic system prompt + a safe built-in tool
+   * subset, and cannot delegate further. Bypasses the `callable_agents`
+   * roster — useful for one-off task delegation without managing a
+   * dedicated sub-agent definition.
+   */
+  enable_general_subagent?: boolean;
+  version: number;
+  created_at: string;
+  updated_at?: string;
+  archived_at?: string;
+}
+
+// --- Environment ---
+
+export type EnvironmentKind = "built_in" | "self_hosted" | "dedicated";
+
+export interface EnvironmentConfig {
+  /** Always `"environment"` on the wire — Anthropic SDK uses this discriminator
+   *  to recognize the resource type. Optional so existing internal callers that
+   *  construct EnvironmentConfig literals without the field still compile. */
+  type?: "environment";
+  id: string;
+  name: string;
+  /** Current readiness of this Environment's execution image. */
+  status?: "building" | "ready" | "error";
+  description?: string;
+  /** Curated image tools reported by an external worker, when available. */
+  reported_image_capabilities?: {
+    schema_version: 1;
+    profile: string;
+    runtimes: string[];
+    tools: string[];
+    browser: string[];
+    file_formats: string[];
+    network_clients: string[];
+    intended_use: string[];
+    limitations: string[];
+  };
+  /** Online only when a worker with the bound capability fingerprint is polling. */
+  reported_image_capabilities_status?: "online" | "stale";
+  config: {
+    /** Runtime implementation label. `local_subprocess` is an internal
+     * Quick Start value; user-configurable environments normally use an
+     * isolated runtime such as `isolated_sandbox` or `local_runtime`. */
+    type: string;
+    /** Product-level sandbox ownership model. */
+    kind?: EnvironmentKind;
+    /** True when this environment is the tenant's default session target. */
+    default?: boolean;
+    /** External isolated sandbox profile. Built-in still uses this boundary. */
+    sandbox?: {
+      provider?: string;
+      image?: string;
+      policy?: string;
+      runner?: string;
+    };
+    packages?: {
+      pip?: string[];
+      npm?: string[];
+      apt?: string[];
+      cargo?: string[];
+      gem?: string[];
+      go?: string[];
+    };
+    networking?: {
+      type: "unrestricted" | "limited";
+      allowed_hosts?: string[];
+      allow_mcp_servers?: boolean;
+      allow_package_managers?: boolean;
+    };
+    /** Free-form Dockerfile body — RUN/COPY/ENV lines only. Required
+     *  when `image_strategy === "dockerfile"`. The platform PREPENDS
+     *  `FROM openma/sandbox-base:latest` and REJECTS user-supplied
+     *  FROM/WORKDIR/USER/ENTRYPOINT/CMD (it owns those to keep the
+     *  harness runtime hooks intact). */
+    dockerfile?: string;
+  };
+  metadata?: Record<string, unknown>;
+  created_at: string;
+  updated_at?: string;
+  archived_at?: string;
+}
+
+// --- Session ---
+
+export type SessionStatus = "idle" | "running" | "rescheduling" | "terminated";
+
+export interface SessionMeta {
+  /** Always `"session"` on the wire — Anthropic SDK uses this discriminator
+   *  to recognize the resource type. Optional so existing internal callers
+   *  that build SessionMeta literals without the field still compile. */
+  type?: "session";
+  id: string;
+  agent_id: string;
+  environment_id: string;
+  title: string;
+  status: SessionStatus;
+  /** True while an execution-plane session assignment is waiting in the queue. */
+  is_queued?: boolean;
+  metadata?: Record<string, unknown>;
+  /** Immutable platform audit actor. Ask OMA sessions are created by OMA Platform. */
+  created_by?: { type: string; id: string; name: string };
+  vault_ids?: string[];
+  archived_at?: string;
+  updated_at?: string;
+  created_at: string;
+}
+
+// --- Content Blocks ---
+
+export interface TextBlock {
+  type: "text";
+  text: string;
+}
+
+export interface ImageBlock {
+  type: "image";
+  source: {
+    type: "base64" | "url" | "file";
+    media_type?: string; // e.g. "image/jpeg", "image/png", "image/gif", "image/webp"
+    data?: string;       // base64 data (when type=base64)
+    url?: string;        // URL (when type=url)
+    file_id?: string;    // reference to uploaded file (when type=file)
+  };
+}
+
+export interface DocumentBlock {
+  type: "document";
+  source: {
+    type: "base64" | "url" | "file" | "text";
+    media_type?: string; // e.g. "application/pdf", "text/plain"
+    data?: string;       // base64 data or plain text content
+    url?: string;        // URL (when type=url)
+    file_id?: string;    // reference to uploaded file (when type=file)
+  };
+  title?: string;        // optional document title
+  context?: string;      // optional context about the document
+  citations?: { enabled: boolean }; // optional citation support
+}
+
+export type ContentBlock = TextBlock | ImageBlock | DocumentBlock;
+
+// --- Presentation blocks -------------------------------------------------
+// Structured output is an event-level protocol, not a Console implementation.
+// Clients without a matching renderer must use the Markdown fallback.
+export interface MarkdownPresentationBlock {
+  type: "markdown";
+  markdown: string;
+}
+
+/** A renderer contract supplied by an adapter publisher. The id is a stable,
+ * namespaced identifier (for example `io.vega-lite.chart`). */
+export interface PresentationRendererCapability {
+  renderer: string;
+  version: string;
+}
+
+export interface ExtensionPresentationBlock {
+  type: "extension";
+  renderer: string;
+  renderer_version: string;
+  title?: string;
+  payload: Record<string, unknown>;
+  fallback_markdown: string;
+}
+
+/** OMA Core only understands portable Markdown and extension envelopes. The
+ * meaning of every rich block belongs to its adapter contract. */
+export type PresentationBlock = MarkdownPresentationBlock | ExtensionPresentationBlock;
+
+export interface AgentPresentationEvent extends EventBase {
+  type: "agent.presentation";
+  presentation_id: string;
+  originating_tool_use_id?: string;
+  blocks: PresentationBlock[];
+  provenance?: { source_refs?: string[]; summary?: string };
+}
+
+// --- Event Base ---
+
+export interface EventBase {
+  id?: string;
+  processed_at?: string;
+  /**
+   * Runtime location that produced or executed this event. For tool events this
+   * identifies the sandbox generation used for the command/file operation so
+   * Console can link session debug views back to the concrete sandbox.
+   */
+  execution_context?: {
+    type: "sandbox";
+    provider: string;
+    sandbox_id: string;
+    sandbox_name?: string;
+    generation: number;
+    environment_id?: string;
+    worker_id?: string;
+  };
+  /**
+   * Optional causal predecessor in the product domain. v1-additive
+   * (docs/trajectory-v1-spec.md "Causality"): existing data without this
+   * field stays valid; consumers must not require it. Conventions:
+   *   agent.tool_result.parent_event_id            → agent.tool_use.id
+   *   agent.thread_message_received.parent_event_id → agent.thread_message_sent.id
+   *   outcome.evaluation_end.parent_event_id        → agent.message.id evaluated
+   *   user.message (wakeup).parent_event_id         → span.wakeup_scheduled.id
+   * Other event types may set it where the relationship is unambiguous.
+   */
+  parent_event_id?: string;
+  /**
+   * Free-form harness/platform metadata. Wire-compatible extension point —
+   * existing consumers ignore unknown fields. Use to namespace harness-emitted
+   * sub-types without inventing new top-level event types (which would break
+   * the wire format). Convention: include `harness: "<harness-name>"` plus
+   * a `kind: "..."` discriminator inside.
+   *
+   * Example: a custom RAG marker reuses `user.message` as wire type and
+   * tags `metadata: { harness: "rag", kind: "chunk", chunk_id: "..." }`.
+   */
+  metadata?: Record<string, unknown>;
+}
+
+// --- Session Events ---
+
+export interface UserMessageEvent extends EventBase {
+  type: "user.message";
+  content: ContentBlock[];
+}
+
+export interface UserInterruptEvent extends EventBase {
+  type: "user.interrupt";
+}
+
+export interface UserToolConfirmationEvent extends EventBase {
+  type: "user.tool_confirmation";
+  tool_use_id: string;
+  result: "allow" | "deny";
+  deny_message?: string;
+}
+
+export interface UserCustomToolResultEvent extends EventBase {
+  type: "user.custom_tool_result";
+  custom_tool_use_id: string;
+  content: ContentBlock[];
+  is_error?: boolean;
+}
+
+export interface BuilderEvidenceSource {
+  session_id: string;
+  response_seq: number;
+}
+
+export interface BuilderEvidenceReply {
+  status: "available";
+  text: string;
+  truncated: boolean;
+}
+
+export interface BuilderEvidenceTrajectoryEvent {
+  seq: number;
+  type: string;
+  text: string;
+  truncated: boolean;
+}
+
+export type BuilderEvidenceArtifact =
+  | { id: string; status: "available"; filename: string; size_bytes: number }
+  | { id: string; status: "unavailable"; filename: null; size_bytes: null };
+
+export interface BuilderEvidencePreview extends BuilderEvidenceSource {
+  agent_id: string | null;
+  agent_version: number | null;
+  environment_id: string | null;
+  response: BuilderEvidenceReply;
+  trajectory: BuilderEvidenceTrajectoryEvent[];
+  artifacts: BuilderEvidenceArtifact[];
+  feedback: Pick<SessionResponseFeedback, "rating" | "reason"> | null;
+  limitations: string[];
+}
+
+export interface BuilderEvidenceSubmissionInput extends BuilderEvidenceSource {
+  reason: string;
+  include_response?: boolean;
+  trace_seqs?: number[];
+  artifact_ids?: string[];
+  include_feedback?: boolean;
+}
+
+export interface BuilderEvidenceDiscussionSummary {
+  id: string;
+  agent_id: string | null;
+  reason: string;
+  created_at: string;
+  claimed_by: SessionResponseFeedback["author"] | null;
+}
+
+export interface BuilderEvidenceDiscussionList {
+  data: BuilderEvidenceDiscussionSummary[];
+  next_cursor: string | null;
+}
+
+export interface BuilderEvidenceDiscussionEvidence extends Omit<BuilderEvidencePreview, "response"> {
+  response: BuilderEvidenceReply | null;
+}
+
+export interface BuilderEvidenceDiscussion extends BuilderEvidenceDiscussionSummary {
+  evidence: BuilderEvidenceDiscussionEvidence | null;
+  unavailable_reason: string | null;
+  can_claim: boolean;
+  can_discuss: boolean;
+}
+
+/** Version comparison and persisted Candidate associated with one claimed evidence discussion. */
+export interface BuilderImprovement {
+  source: BuilderEvidenceSource;
+  agent_id: string;
+  original_version: number | null;
+  original_system: string | null;
+  active_version: number;
+  active_system: string;
+  /** Null for Sessions whose historical snapshot is unavailable. */
+  changed_fields: string[] | null;
+  limitations: string[];
+  proposal: BuilderImprovementProposal | null;
+  proposal_evidence_changed: boolean;
+}
+
+export interface BuilderImprovementTarget {
+  expected_active_version: number;
+  target_version: number;
+}
+
+export interface BuilderImprovementProposalDraft {
+  attribution: string;
+  evidence_gaps: string;
+  system: string;
+  retest_prompt: string;
+  retest_criteria: string;
+  requires_runtime: boolean;
+}
+
+export interface CreateBuilderImprovementProposalInput extends BuilderImprovementTarget, BuilderImprovementProposalDraft {}
+
+export interface BuilderImprovementRetest {
+  id: string;
+  status: "running" | "review_required" | "incomplete" | "dependency_failure" | "platform_failure";
+  reply: string | null;
+  detail: string | null;
+  created_at: string;
+}
+
+export interface BuilderImprovementProposal extends CreateBuilderImprovementProposalInput {
+  id: string;
+  status: "pending" | "publishing" | "rejected" | "published";
+  published_version: number | null;
+  accepted_retest_id: string | null;
+  created_at: string;
+  retests: BuilderImprovementRetest[];
+}
+
+export type BuilderImprovementDecision =
+  | { decision: "reject" }
+  | { decision: "publish"; retest_id: string; confirmed: true };
+
+export interface BuilderEvidenceTurnInput {
+  message: string;
+}
+
+export interface BuilderEvidenceTurn {
+  reply: string;
+  limitations: string[];
+}
+
+export interface SessionResponseFeedbackInput {
+  rating: "helpful" | "unhelpful";
+  /** Omit to keep the previous reason. Pass null or an empty string to clear it. */
+  reason?: string | null;
+}
+
+export interface SessionResponseFeedback {
+  session_id: string;
+  response_seq: number;
+  agent_id: string;
+  agent_version: number;
+  author: { type: "user" | "api_key"; id: string };
+  rating: SessionResponseFeedbackInput["rating"];
+  reason: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ListSessionResponseFeedbackResponse {
+  responses: Array<{ response_seq: number; feedback: SessionResponseFeedback | null }>;
+}
+
+export interface AgentMessageEvent extends EventBase {
+  type: "agent.message";
+  content: ContentBlock[];
+  /** Identifier shared with the in-flight stream events
+   *  (`agent.message_chunk` / `_stream_start` / `_stream_end`) that
+   *  produced this final committed message. Clients group all four
+   *  event types by this id to render a single message. Set when the
+   *  message came from a streaming step (the common case); legacy /
+   *  non-streamed messages may omit it. */
+  message_id?: string;
+}
+
+export interface AgentMessageStreamStartEvent extends EventBase {
+  type: "agent.message_stream_start";
+  message_id: string;
+}
+
+/** A token-level delta emitted while an LLM step's text is being
+ *  generated. NOT persisted to the events log (`runtime.broadcastChunk`
+ *  bypasses `history.append`); only broadcast over WS/SSE and buffered
+ *  in the streams table for restart recovery. Clients append `delta` to
+ *  the in-progress text for `message_id`; once the matching
+ *  `agent.message` (same id) lands, replace the in-progress text with
+ *  the final canonical content. */
+export interface AgentMessageChunkEvent extends EventBase {
+  type: "agent.message_chunk";
+  message_id: string;
+  delta: string;
+  /** Optional zero-based monotonic chunk order for clients that want to
+   *  reassemble live streams defensively when transport bursts arrive
+   *  out of order. */
+  chunk_index?: number;
+}
+
+export interface AgentMessageStreamEndEvent extends EventBase {
+  type: "agent.message_stream_end";
+  message_id: string;
+  /** completed = LLM finished cleanly. aborted = explicit abort
+   *  (user.interrupt or harness retry). interrupted = recovery scan on
+   *  cold start detected the runtime was killed mid-stream. */
+  status: "completed" | "aborted" | "interrupted";
+  error_text?: string;
+}
+
+/** Live thinking-block streaming. Anthropic's extended-thinking can sit
+ *  for 5–30s before the canonical `agent.thinking` lands; these
+ *  lifecycle + delta events let the client render reasoning as it
+ *  arrives. NOT persisted to the events log — only `agent.thinking`
+ *  with the same `thinking_id` is canonical history. */
+export interface AgentThinkingStreamStartEvent extends EventBase {
+  type: "agent.thinking_stream_start";
+  thinking_id: string;
+}
+
+export interface AgentThinkingChunkEvent extends EventBase {
+  type: "agent.thinking_chunk";
+  thinking_id: string;
+  delta: string;
+}
+
+export interface AgentThinkingStreamEndEvent extends EventBase {
+  type: "agent.thinking_stream_end";
+  thinking_id: string;
+  status: "completed" | "aborted" | "interrupted";
+}
+
+/** Live tool-input streaming. `tool_use_id` is the same id the eventual
+ *  `agent.tool_use` / `agent.mcp_tool_use` / `agent.custom_tool_use`
+ *  carries, so the client can swap the in-flight bubble for the
+ *  canonical tool widget once the model commits the call. NOT persisted. */
+export interface AgentToolUseInputStreamStartEvent extends EventBase {
+  type: "agent.tool_use_input_stream_start";
+  tool_use_id: string;
+  tool_name?: string;
+}
+
+export interface AgentToolUseInputChunkEvent extends EventBase {
+  type: "agent.tool_use_input_chunk";
+  tool_use_id: string;
+  delta: string;
+}
+
+export interface AgentToolUseInputStreamEndEvent extends EventBase {
+  type: "agent.tool_use_input_stream_end";
+  tool_use_id: string;
+  status: "completed" | "aborted" | "interrupted";
+}
+
+export interface AgentThinkingEvent extends EventBase {
+  type: "agent.thinking";
+  /** Reasoning text emitted by the model. Must be preserved verbatim when
+   *  reconstructing assistant turns — some providers validate cryptographic
+   *  signatures and reject modified blocks; others require thinking blocks
+   *  in history to keep planning context. */
+  text?: string;
+  /** Provider-specific metadata round-tripped with the reasoning. For
+   *  Anthropic: { anthropic: { signature: "...", redactedData: "..." } }.
+   *  Other providers may store opaque token IDs. Pass through verbatim. */
+  providerOptions?: Record<string, unknown>;
+  /** Same id as the matching `agent.thinking_chunk` /
+   *  `_stream_start` / `_stream_end` events. Lets the renderer swap the
+   *  in-flight reasoning bubble for the canonical event. Set when the
+   *  thinking came from a streaming step; legacy/non-streamed
+   *  thinking events may omit it. */
+  thinking_id?: string;
+}
+
+export interface AgentCustomToolUseEvent extends EventBase {
+  type: "agent.custom_tool_use";
+  id: string;
+  name: string;
+  input: Record<string, unknown>;
+  /** Optional interaction renderer declared on the custom tool. */
+  renderer?: ActionRendererDescriptor;
+}
+
+export interface AgentToolUseEvent extends EventBase {
+  type: "agent.tool_use";
+  id: string;
+  name: string;
+  input: Record<string, unknown>;
+  evaluated_permission?: "allow" | "ask";
+}
+
+export interface AgentToolResultEvent extends EventBase {
+  type: "agent.tool_result";
+  tool_use_id: string;
+  // string for text/JSON results; ContentBlock[] for multimodal results
+  // (e.g. Read tool returning an image). When ContentBlock[] is used,
+  // downstream consumers (UI, scorers, projections) should extract a
+  // text representation if they only need text.
+  content: string | ContentBlock[];
+}
+
+export interface SessionRunningEvent extends EventBase {
+  type: "session.status_running";
+}
+
+export interface SessionTerminatedEvent extends EventBase {
+  type: "session.status_terminated";
+  reason?: string;
+}
+
+export interface SessionStatusEvent extends EventBase {
+  type: "session.status_idle";
+  stop_reason?: {
+    type: "end_turn" | "requires_action";
+    event_ids?: string[];
+    // requires_action sub-type for SDK routing
+    action_type?: "tool_confirmation" | "custom_tool_result";
+  };
+}
+
+/**
+ * A session is paused until an operator supplies the action-specific input.
+ *
+ * This is a platform lifecycle signal, not a replacement for the typed
+ * submission contract: tool confirmations still use user.tool_confirmation;
+ * custom tools still use user.custom_tool_result.
+ */
+export interface SessionRequiresActionEvent extends EventBase {
+  type: "session.requires_action";
+  /** Stable action identity. For the current tool actions this equals tool_use_id. */
+  action_id?: string;
+  action_type: "tool_confirmation" | "custom_tool_result";
+  tool_use_id: string;
+  tool_name: string;
+  /** Optional interaction renderer declared on the pending custom tool. */
+  renderer?: ActionRendererDescriptor;
+}
+
+export interface AgentMcpToolUseEvent extends EventBase {
+  type: "agent.mcp_tool_use";
+  id: string;
+  mcp_server_name: string;
+  name: string;
+  input: Record<string, unknown>;
+}
+
+export interface AgentMcpToolResultEvent extends EventBase {
+  type: "agent.mcp_tool_result";
+  mcp_tool_use_id: string;
+  content: string;
+  is_error?: boolean;
+}
+
+export interface UserDefineOutcomeEvent extends EventBase {
+  type: "user.define_outcome";
+  /**
+   * Server-minted on ingest, prefix `outc_`. Echoed back on the persisted
+   * event so downstream `span.outcome_evaluation_*` events can name which
+   * outcome they pertain to. AMA-spec compatible.
+   */
+  outcome_id?: string;
+  description: string;
+  /**
+   * Rubric for the LLM-judge path. AMA accepts either inline text or a
+   * pointer to an uploaded file.
+   *
+   * Back-compat: a bare string is treated as `{ type: "text", content }` —
+   * old clients that pre-date this schema bump keep working.
+   *
+   * Mutually exclusive with `verifier`; at least one of the two is required.
+   */
+  rubric?: string | RubricSpec;
+  /**
+   * OMA superset over AMA: a deterministic / scriptable check. When set,
+   * takes precedence over `rubric`. Wire shape mirrors @oma/eval-core
+   * `RewardSpec` (script / verifiable / composite / reward_model). Typed
+   * structurally here so api-types stays a leaf package.
+   */
+  verifier?: OutcomeVerifierSpec;
+  max_iterations?: number; // default 3, max 20
+}
+
+/**
+ * AMA outcome rubric union. The `file` variant resolves the rubric content
+ * from the OMA Files API at outcome trigger time; the resolved text is
+ * cached in session state so re-iteration doesn't re-fetch.
+ */
+export type RubricSpec =
+  | { type: "text"; content: string }
+  | { type: "file"; file_id: string };
+
+/**
+ * Wire shape of @oma/eval-core RewardSpec, restated here so api-types
+ * stays a leaf (eval-core depends on api-types). Validation + dispatch
+ * lives in eval-core; this type just keeps `user.define_outcome` typed
+ * end-to-end.
+ */
+export interface OutcomeVerifierSpec {
+  type: "script" | "verifiable" | "composite" | "reward_model";
+  [key: string]: unknown;
+}
+
+/**
+ * @deprecated Legacy spelling — emit `span.outcome_evaluation_end` instead.
+ * Kept as a type alias so old persisted events parse, and rl/collector
+ * keeps reading historical sessions. New emit sites use
+ * `SpanOutcomeEvaluationEndEvent`.
+ */
+export interface OutcomeEvaluationEvent extends EventBase {
+  type: "outcome.evaluation_end";
+  result: "satisfied" | "needs_revision" | "max_iterations_reached" | "failed";
+  iteration: number;
+  feedback?: string;
+}
+
+export interface SessionErrorEvent extends EventBase {
+  type: "session.error";
+  error: string | {
+    type: string;
+    message: string;
+    retry_status?: "retryable" | "non_retryable";
+  };
+}
+
+/**
+ * Non-fatal warning surfaced to the session event stream — distinct from
+ * `session.error` (which implies the harness aborted). Used for things like
+ * pre-session credential refresh failures that may degrade later tool calls
+ * but don't block session start.
+ */
+export interface SessionWarningEvent extends EventBase {
+  type: "session.warning";
+  /** Short category for grouping in UI / metrics (e.g. "credential_refresh"). */
+  source: string;
+  /** Human-readable warning text shown in the console. */
+  message: string;
+  /** Optional structured detail for debugging (provider, vault, http status). */
+  details?: Record<string, unknown>;
+}
+
+export interface SessionThreadCreatedEvent extends EventBase {
+  type: "session.thread_created";
+  session_thread_id: string;
+  agent_id: string;
+  agent_name: string;
+  /** Concrete version executed by a formal callable Agent thread. */
+  agent_version?: number;
+  /** Parent in the session thread tree; omitted only for legacy events. */
+  parent_thread_id?: string;
+}
+
+/** Platform-owned preparation lifecycle. These events are emitted before a
+ * harness requests a model, so clients never need to infer setup work from
+ * agent thinking or tool logs. */
+export type SessionProvisioningPhase =
+  | "acquire_sandbox"
+  | "mount_skills"
+  | "resolve_dependencies"
+  | "create_environment"
+  | "install_dependencies"
+  | "activate_environment"
+  | "run_healthcheck"
+  | "ready";
+
+export interface SessionProvisioningFields {
+  attempt: number;
+  phase: SessionProvisioningPhase;
+  source?: "environment_preparation" | "skill_preflight" | "sandbox_orchestrator";
+  skill_id?: string;
+  runtime?: "python" | "node" | "system";
+  message?: string;
+  elapsed_ms?: number;
+}
+
+export interface SessionProvisioningStartedEvent extends EventBase, SessionProvisioningFields {
+  type: "session.provisioning_started";
+}
+
+export interface SessionProvisioningProgressEvent extends EventBase, SessionProvisioningFields {
+  type: "session.provisioning_progress";
+  status: "running" | "completed";
+}
+
+export interface SessionProvisioningCompletedEvent extends EventBase, SessionProvisioningFields {
+  type: "session.provisioning_completed";
+}
+
+export interface SessionProvisioningDegradedEvent extends EventBase, SessionProvisioningFields {
+  type: "session.provisioning_degraded";
+  message: string;
+}
+
+export interface SessionProvisioningFailedEvent extends EventBase, SessionProvisioningFields {
+  type: "session.provisioning_failed";
+  message: string;
+  retryable: boolean;
+}
+
+export interface AgentThreadMessageEvent extends EventBase {
+  type: "agent.thread_message";
+  session_thread_id: string;
+  content: ContentBlock[];
+}
+
+// Agent thread events (multi-agent)
+export interface AgentThreadMessageSentEvent extends EventBase {
+  type: "agent.thread_message_sent";
+  to_thread_id: string;
+  content: ContentBlock[];
+}
+
+export interface AgentThreadMessageReceivedEvent extends EventBase {
+  type: "agent.thread_message_received";
+  from_thread_id: string;
+  content: ContentBlock[];
+}
+
+export interface AgentThreadContextCompactedEvent extends EventBase {
+  type: "agent.thread_context_compacted";
+  original_message_count: number;
+  compacted_message_count: number;
+  /**
+   * The summary that REPLACES the compacted region in model context.
+   * Persisted in the event so derive() doesn't recompute (recomputation
+   * would produce different bytes each turn → cache busts).
+   *
+   * When present, eventsToMessages() (and any custom deriveModelContext)
+   * MUST: drop all model-context events before this boundary, inject the
+   * summary as a synthesized user message at the boundary, then expand
+   * subsequent model-context events normally.
+   *
+   * Optional for backward compat: an event without `summary` is a pure
+   * notification (UI signal), and derive falls back to "no compaction
+   * happened" — i.e. it shows the full pre-boundary history. New events
+   * emitted by DefaultHarness always include `summary`.
+   */
+  summary?: ContentBlock[];
+  /**
+   * Optional: the seq range in the events table that this boundary
+   * replaces. Helps with debug / replay. Not required for derive
+   * (derive walks events forward from the boundary).
+   */
+  replaced_range?: { start_seq: number; end_seq: number };
+  /** Why compaction fired. Telemetry only. */
+  trigger?: "auto" | "manual";
+  /** Token count before compaction (best-effort estimate). Telemetry only. */
+  pre_tokens?: number;
+  /** Compaction strategy used to create the boundary. Telemetry only. */
+  strategy?: string;
+  /** Wall-clock duration of the compaction operation in milliseconds. */
+  duration_ms?: number;
+  /** OMA compaction path that emitted the boundary. */
+  source?: "oma_default" | "oma_external";
+}
+
+// Session events
+export interface SessionRescheduledEvent extends EventBase {
+  type: "session.status_rescheduled";
+  reason?: string;
+}
+
+export interface SessionOutcomeEvaluatedEvent extends EventBase {
+  type: "session.outcome_evaluated";
+  outcome_id?: string;
+  result: "satisfied" | "needs_revision" | "max_iterations_reached" | "failed" | "interrupted";
+  iteration: number;
+  feedback?: string;
+  explanation?: string;
+  usage?: { input_tokens: number; output_tokens: number };
+  outcome_evaluation_start_id?: string;
+}
+
+export interface SessionThreadIdleEvent extends EventBase {
+  type: "session.thread_idle";
+  session_thread_id: string;
+}
+
+export interface SessionHarnessConfiguredEvent extends EventBase {
+  type: "session.harness_configured";
+  harness: string;
+  version: string;
+  tools: Record<string, boolean>;
+}
+
+export interface SessionHarnessToolsVisibleEvent extends EventBase {
+  type: "session.harness_tools_visible";
+  harness: string;
+  tools: string[];
+  expected_tools?: string[];
+  missing_expected_tools?: string[];
+}
+
+// Span events (observability)
+export interface SpanModelRequestStartEvent extends EventBase {
+  type: "span.model_request_start";
+  model?: string;
+}
+
+/**
+ * OMA extension (not in Anthropic's wire spec). Fires at the first chunk of a
+ * model response, between span.model_request_start and span.model_request_end.
+ * Lets the timeline split TTFT (start → first_token) from generation
+ * (first_token → end). Pair via model_request_start_id, same as
+ * span.model_request_end.
+ */
+export interface SpanModelFirstTokenEvent extends EventBase {
+  type: "span.model_first_token";
+  model?: string;
+  model_request_start_id?: string;
+}
+
+export interface SpanModelRequestEndEvent extends EventBase {
+  type: "span.model_request_end";
+  model?: string;
+  /** Event id of the matching span.model_request_start. Mirrors the
+   *  Anthropic Managed Agents wire field — explicit pairing instead of
+   *  positional/FIFO matching. Optional for backwards compat with older
+   *  events written before this field landed. */
+  model_request_start_id?: string;
+  /** Upstream provider's response id (Anthropic's `msg_01...`, OpenAI's
+   *  `chatcmpl-...`, etc.). Useful for tracing back to provider dashboards
+   *  / logs when investigating a specific call. */
+  provider_response_id?: string;
+  /** Provider response status when an unsuccessful HTTP response was received. */
+  provider_http_status?: number;
+  /** Provider supplied request identifier from response headers. */
+  provider_request_id?: string;
+  /** Additional gateway correlation IDs exposed by Azure compatible gateways. */
+  provider_gateway_log_id?: string;
+  provider_apim_request_id?: string;
+  /** Stable provider error code/type, when supplied. */
+  provider_error_code?: string;
+  /** Runtime error class for failures that do not have a provider error code. */
+  error_class?: string;
+  model_usage?: {
+    input_tokens: number;
+    output_tokens: number;
+    cache_read_input_tokens?: number;
+    cache_creation_input_tokens?: number;
+  };
+  /** Why the model stopped: "stop" | "length" | "content-filter" | "tool-calls" | "error" | "aborted" | "other".
+   *  Surfaces silent terminations (e.g. provider returns finish_reason="stop"
+   *  with empty text mid-task) for debugging incomplete agent runs. */
+  finish_reason?: string;
+  /** Length of the final assistant text (may be 0 even when finish_reason="stop").
+   *  Helps spot the case where the model claims to be done but emits no text. */
+  final_text_length?: number;
+  /** True if the model returned an error. Mirrors Anthropic's is_error wire field. */
+  is_error?: boolean;
+  /** Error message when is_error=true. Truncated to 500 chars. */
+  error_message?: string;
+  /** R2 key under FILES_BUCKET pointing to the persisted full
+   *  request/response body for this provider call. Computable from
+   *  session_id + this event's `id` at read time
+   *  (`t/{tenant}/sessions/{sid}/llm/{event_id}.json`); surfaced here
+   *  so consumers don't have to know the layout. Absent when the
+   *  per-tenant or per-env LLM logging flag (LLM_LOGS_DISABLED=1) is
+   *  off. Read via GET /v1/sessions/:id/llm-calls/:event_id. */
+  body_r2_key?: string;
+}
+
+export interface SpanOutcomeEvaluationStartEvent extends EventBase {
+  type: "span.outcome_evaluation_start";
+  /** AMA-spec: which outcome this iteration belongs to. Optional for
+   *  back-compat — pre-Phase-4 events lack it. */
+  outcome_id?: string;
+  /** 0-indexed revision counter. AMA: `0` = first evaluation, `1` = first
+   *  re-evaluation after revision, etc. Pre-Phase-4 emitters used 1-indexed;
+   *  consumers should treat both as monotonic counters when comparing. */
+  iteration: number;
+}
+
+// Compaction summarize call — distinct span type so dashboards can attribute
+// summarize cost separately from main-loop model calls. Same shape as
+// SpanModelRequest{Start,End}.
+export interface SpanCompactionSummarizeStartEvent extends EventBase {
+  type: "span.compaction_summarize_start";
+  model?: string;
+}
+
+export interface SpanCompactionSummarizeEndEvent extends EventBase {
+  type: "span.compaction_summarize_end";
+  model?: string;
+  model_usage?: {
+    input_tokens: number;
+    output_tokens: number;
+    cache_read_input_tokens?: number;
+    cache_creation_input_tokens?: number;
+  };
+  finish_reason?: string;
+  final_text_length?: number;
+}
+
+export interface SpanOutcomeEvaluationOngoingEvent extends EventBase {
+  type: "span.outcome_evaluation_ongoing";
+  /** AMA-spec: which outcome this heartbeat belongs to. Optional for
+   *  back-compat. */
+  outcome_id?: string;
+  /** 0-indexed iteration this heartbeat belongs to. Optional — heartbeats
+   *  may fire before the start span has the iteration cemented. */
+  iteration?: number;
+}
+
+export interface SpanOutcomeEvaluationEndEvent extends EventBase {
+  type: "span.outcome_evaluation_end";
+  /** AMA-spec: matches the parent `span.outcome_evaluation_start.id`.
+   *  Optional for back-compat. */
+  outcome_evaluation_start_id?: string;
+  /** AMA-spec: which outcome this verdict belongs to. Optional for
+   *  back-compat. */
+  outcome_id?: string;
+  /**
+   * Verdict enum, AMA-aligned (5 values):
+   *   - `satisfied` — rubric met, session transitions to idle
+   *   - `needs_revision` — agent gets the explanation back, starts a new
+   *     iteration cycle
+   *   - `max_iterations_reached` — terminal, no further evaluation cycles
+   *   - `failed` — verifier threw / returned malformed score / rubric
+   *     fundamentally doesn't match the task
+   *   - `interrupted` — `user.interrupt` arrived mid-evaluation; only
+   *     emitted if the matching `span.outcome_evaluation_start` had already
+   *     fired
+   */
+  result:
+    | "satisfied"
+    | "needs_revision"
+    | "max_iterations_reached"
+    | "failed"
+    | "interrupted";
+  /** 0-indexed iteration this verdict applies to. */
+  iteration: number;
+  /** Human-readable rationale for the verdict. AMA names this
+   *  `explanation`; pre-Phase-4 emitters used `feedback`. Both fields are
+   *  populated on emit so old consumers keep working. */
+  explanation?: string;
+  /** @deprecated Use `explanation`. Kept on the wire for back-compat with
+   *  consumers that haven't migrated. New emitters set both. */
+  feedback?: string;
+  /** AMA-spec grader token usage. Populated when the verifier reports it
+   *  via `Score.metadata.usage` or by accumulating in-process LLM calls. */
+  usage?: {
+    input_tokens: number;
+    output_tokens: number;
+    cache_creation_input_tokens?: number;
+    cache_read_input_tokens?: number;
+  };
+}
+
+// Aux events — platform-internal LLM calls made on behalf of a tool
+// (e.g. web_fetch summarization). Distinct from `span.model_request_*`,
+// which track the main agent loop's model calls. These let consumers
+// (cost dashboards, trajectory viewers) attribute aux usage separately.
+export interface AuxModelCallEvent extends EventBase {
+  type: "aux.model_call";
+  /** Resolved model identifier (the agent's `aux_model.id` handle). */
+  model_id: string;
+  /** What the aux model was used for. Extensible — first user is "web_summarize". */
+  task: "web_summarize" | string;
+  /** Tool-use event that triggered this aux call (for trajectory linking). */
+  parent_tool_use_id?: string;
+  duration_ms: number;
+  tokens: { input: number; output: number; cache_read?: number };
+  status: "ok" | "failed";
+  error?: string;
+}
+
+// AMA-spec pending-queue notifications. New under the dual-table refactor:
+// turn-input events (user.message / user.tool_confirmation /
+// user.custom_tool_result) live in `pending_events` between POST
+// /v1/sessions/:id/events and drainEventQueue picking them up. These
+// `system.*` frames let live consumers render an outbox section without
+// polling /v1/sessions/:id/pending.
+//
+// Old SDK consumers don't filter on `system.*` so the new frames are
+// silently ignored. New consumers (Console) listen for them to maintain
+// a Map<event_id, pending_row> client-side.
+export interface SystemUserMessagePendingEvent extends EventBase {
+  type: "system.user_message_pending";
+  /** Mirrors data.id of the queued event. */
+  event_id: string;
+  /** AUTOINCREMENT order within the pending_events queue. */
+  pending_seq: number;
+  /** Wall-clock ms when the event hit the queue. */
+  enqueued_at: number;
+  session_thread_id: string;
+  /** The full canonical user.* event (so consumers that key on
+   *  `user.message` can render content immediately). */
+  event: SessionEvent;
+}
+
+export interface SystemUserMessagePromotedEvent extends EventBase {
+  type: "system.user_message_promoted";
+  event_id: string;
+  /** May be absent when the row was promoted via the legacy backfill
+   *  path (those rows never lived in `pending_events`). */
+  pending_seq?: number;
+  /** AUTOINCREMENT seq the row got in `events` at INSERT time. */
+  seq?: number;
+  /** ISO timestamp drain stamped at INSERT. */
+  processed_at: string;
+  session_thread_id: string;
+}
+
+export interface SystemUserMessageCancelledEvent extends EventBase {
+  type: "system.user_message_cancelled";
+  event_id: string;
+  pending_seq: number;
+  session_thread_id: string;
+  cancelled_at: number;
+}
+
+export type SessionEvent =
+  | UserMessageEvent
+  | UserInterruptEvent
+  | UserToolConfirmationEvent
+  | UserCustomToolResultEvent
+  | UserDefineOutcomeEvent
+  | AgentMessageEvent
+  | AgentPresentationEvent
+  | AgentMessageStreamStartEvent
+  | AgentMessageChunkEvent
+  | AgentMessageStreamEndEvent
+  | AgentThinkingStreamStartEvent
+  | AgentThinkingChunkEvent
+  | AgentThinkingStreamEndEvent
+  | AgentToolUseInputStreamStartEvent
+  | AgentToolUseInputChunkEvent
+  | AgentToolUseInputStreamEndEvent
+  | AgentThinkingEvent
+  | AgentCustomToolUseEvent
+  | AgentToolUseEvent
+  | AgentToolResultEvent
+  | AgentMcpToolUseEvent
+  | AgentMcpToolResultEvent
+  | AgentThreadMessageEvent
+  | AgentThreadMessageSentEvent
+  | AgentThreadMessageReceivedEvent
+  | AgentThreadContextCompactedEvent
+  | OutcomeEvaluationEvent
+  | SessionRunningEvent
+  | SessionRescheduledEvent
+  | SessionTerminatedEvent
+  | SessionStatusEvent
+  | SessionRequiresActionEvent
+  | SessionErrorEvent
+  | SessionWarningEvent
+  | SessionProvisioningStartedEvent
+  | SessionProvisioningProgressEvent
+  | SessionProvisioningCompletedEvent
+  | SessionProvisioningDegradedEvent
+  | SessionProvisioningFailedEvent
+  | SessionOutcomeEvaluatedEvent
+  | SessionThreadCreatedEvent
+  | SessionThreadIdleEvent
+  | SessionHarnessConfiguredEvent
+  | SessionHarnessToolsVisibleEvent
+  | SpanModelRequestStartEvent
+  | SpanModelFirstTokenEvent
+  | SpanModelRequestEndEvent
+  | SpanOutcomeEvaluationStartEvent
+  | SpanOutcomeEvaluationOngoingEvent
+  | SpanOutcomeEvaluationEndEvent
+  | SpanCompactionSummarizeStartEvent
+  | SpanCompactionSummarizeEndEvent
+  | AuxModelCallEvent
+  | SystemUserMessagePendingEvent
+  | SystemUserMessagePromotedEvent
+  | SystemUserMessageCancelledEvent;
+
+/**
+ * Event types defined by Anthropic's Managed Agents spec — what their
+ * official SDK's closed `BetaManagedAgentsStreamSessionEvents` discriminator
+ * union accepts. Anything outside this set is an OMA extension and gated
+ * behind `?include=chunks` on the session SSE endpoint so wire-compat
+ * consumers (the official Anthropic SDK against an OMA server) get a clean
+ * stream by default.
+ *
+ * Source of truth: `BetaManagedAgentsStreamSessionEvents` in
+ * `anthropic-sdk-python` at
+ * src/anthropic/types/beta/sessions/beta_managed_agents_stream_session_events.py.
+ *
+ * Includes `session.deleted` for forward-compat — Anthropic emits it but we
+ * don't yet; when we add it the allowlist already covers it.
+ */
+export const SPEC_EVENT_TYPES: ReadonlySet<string> = new Set([
+  // User events
+  "user.message",
+  "user.interrupt",
+  "user.custom_tool_result",
+  "user.tool_confirmation",
+  "user.define_outcome",
+  // Agent events
+  "agent.message",
+  "agent.thinking",
+  "agent.tool_use",
+  "agent.tool_result",
+  "agent.mcp_tool_use",
+  "agent.mcp_tool_result",
+  "agent.custom_tool_use",
+  "agent.thread_message_received",
+  "agent.thread_message_sent",
+  "agent.thread_context_compacted",
+  // Session events
+  "session.status_running",
+  "session.status_idle",
+  "session.status_rescheduled",
+  "session.status_terminated",
+  "session.error",
+  "session.thread_created",
+  "session.thread_status_running",
+  "session.thread_status_idle",
+  "session.thread_status_terminated",
+  "session.thread_status_rescheduled",
+  "session.deleted",
+  // Span events
+  "span.model_request_start",
+  "span.model_request_end",
+  "span.outcome_evaluation_start",
+  "span.outcome_evaluation_end",
+  "span.outcome_evaluation_ongoing",
+]);
+
+/** True when `type` is in {@link SPEC_EVENT_TYPES}. Use this on the SSE
+ *  broadcast path to drop OMA extension events when the consumer hasn't
+ *  opted into `?include=chunks`. */
+export function isSpecEvent(type: string): boolean {
+  return SPEC_EVENT_TYPES.has(type);
+}
+
+// --- Vault ---
+
+export interface VaultConfig {
+  id: string;
+  name: string;
+  created_at: string;
+  updated_at?: string;
+  archived_at?: string;
+}
+
+// --- Credential ---
+
+/**
+ * A secret HTTP header injected by the MCP proxy. The value is encrypted at
+ * rest and omitted from every credential API response; expiry is intentionally
+ * per header because gateway credentials often rotate independently.
+ */
+export interface StaticHeaderCredentialHeader {
+  name: string;
+  value: string;
+  expires_at?: string;
+}
+
+/** A non-sensitive MCP request header. Its value is configuration (for
+ * example an Atlassian base URL), not a credential, so it is returned to
+ * authorized Vault users and remains editable after creation. */
+export interface StaticHeaderPublicHeader {
+  name: string;
+  value: string;
+  expires_at?: string;
+}
+
+export interface CredentialAuth {
+  type: "mcp_oauth" | "static_bearer" | "static_headers" | "cap_cli";
+  // mcp_oauth / static_bearer: match by MCP server URL
+  mcp_server_url?: string;
+  // mcp_oauth fields
+  access_token?: string;
+  refresh_token?: string;
+  token_endpoint?: string;
+  client_id?: string;
+  client_secret?: string;
+  expires_at?: string;           // ISO 8601, when access_token expires
+  authorization_server?: string; // cached OAuth authorization server URL
+  // static_bearer / cap_cli fields
+  token?: string;
+  // static_headers fields. These are matched to an MCP server URL and injected
+  // as a single credential bundle so multiple independently rotating headers
+  // are applied atomically to the same outbound request.
+  headers?: StaticHeaderCredentialHeader[];
+  // Non-secret companion headers for MCP gateways that need both credentials
+  // and ordinary connection metadata. Kept separate so API redaction stays
+  // unambiguous and existing `headers` credentials remain fully compatible.
+  public_headers?: StaticHeaderPublicHeader[];
+  // Provider tag: when set, the outbound proxy can request a token refresh
+  // via the integrations gateway (which holds the secrets needed to mint a
+  // fresh token — e.g. GitHub App private key). Used to support short-lived
+  // upstream tokens (GitHub installation tokens, ~1hr TTL).
+  provider?: "github" | "linear";
+  // cap_cli: inject credential when sandbox traffic matches a registered
+  // cap CLI spec (gh, aws, kubectl, …). The token is held in main worker
+  // and injected by the outbound proxy at HTTPS time — never enters the
+  // sandbox container's process env. Replaces the old `command_secret`
+  // type which injected tokens directly into subprocess env (leaky).
+  cli_id?: string;                 // matches a cap.builtinSpecs cli_id (e.g. "gh", "aws")
+  extras?: Record<string, string>; // mode-specific extra fields (e.g. AWS access_key_id)
+}
+
+export interface CredentialConfig {
+  id: string;
+  vault_id: string;
+  display_name: string;
+  auth: CredentialAuth;
+  created_at: string;
+  updated_at?: string;
+  archived_at?: string;
+}
+
+// --- Memory Store ---
+
+export interface MemoryStoreConfig {
+  id: string;
+  name: string;
+  description?: string;
+  created_at: string;
+  updated_at?: string;
+  archived_at?: string;
+}
+
+export interface MemoryItem {
+  id: string;
+  store_id: string;
+  path: string;
+  content: string;
+  content_sha256?: string;
+  size_bytes: number;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface MemoryVersion {
+  id: string;
+  memory_id: string;
+  store_id: string;
+  operation: "created" | "modified" | "deleted";
+  path: string;
+  content?: string;
+  content_sha256?: string;
+  size_bytes?: number;
+  actor?: { type: string; id: string };
+  created_at: string;
+  redacted?: boolean;
+}
+
+// --- File ---
+
+export interface FileRecord {
+  id: string;
+  type?: "file";
+  filename: string;
+  media_type: string;
+  size_bytes: number;
+  scope_id?: string;
+  downloadable?: boolean;
+  created_at: string;
+}
+
+// --- Session Resource ---
+
+export interface SessionResource {
+  id: string;
+  session_id: string;
+  // `env` is the canonical name for environment-variable resources. The
+  // legacy alias `env_secret` is still accepted on writes (so older API
+  // clients keep working) but is normalized to `env` before persistence.
+  // The rename was intentional: there is no application-level encryption
+  // on these values today (only Cloudflare's at-rest layer), and the
+  // "secret" suffix was overpromising — see the type=text + mask toggle
+  // in the New Session UI for the matching change.
+  type: "file" | "memory_store" | "github_repository" | "github_repo" | "env" | "env_secret" | "paperless_document";
+  file_id?: string;
+  memory_store_id?: string;
+  connection_id?: string;
+  document_id?: number;
+  version_id?: number;
+  variant?: "original" | "archive";
+  filename?: string;
+  media_type?: string;
+  size_bytes?: number;
+  checksum?: string;
+  bound_principal?: { type: "user" | "api_key"; id: string };
+  url?: string;
+  repo_url?: string;
+  checkout?: { type?: string; name?: string; sha?: string };
+  name?: string;
+  // authorization_token and value are NEVER stored in resource metadata
+  // They go to separate KV keys: secret:{sessionId}:{resourceId}
+  credential_id?: string;
+  mount_path?: string;
+  access?: "read_write" | "read_only";
+  /**
+   * Per-attachment guidance the agent receives alongside the store's
+   * description. Anthropic-aligned: capped at 4096 characters. Replaces
+   * the legacy `prompt` field name (hard cutover, no shim).
+   */
+  instructions?: string;
+  created_at: string;
+}
+
+/** A conversation thread within a Session. The primary thread is `sthr_primary`. */
+export interface SessionThread {
+  id: string;
+  agent_id?: string;
+  agent_name?: string;
+  agent_version?: number;
+  parent_thread_id?: string;
+  /** Present after an archive operation for a non-primary thread. */
+  archived?: boolean;
+}
+
+// --- Stored Event ---
+
+export interface StoredEvent {
+  seq: number;
+  type: string;
+  data: string; // JSON-serialized SessionEvent
+  ts: string;
+}
+
+export interface ArtifactPreviewGrant {
+  /** Short-lived bearer URL for the isolated preview iframe. */
+  url: string;
+  expires_at: string;
+}
+
+/** Validated relative ZIP paths and the optional declared HTML entry point. */
+export interface ArtifactBundleManifest {
+  members: Array<{ path: string; size_bytes: number }>;
+  entry_path?: string;
+}
+/** Limits for files made available to one Agent Session through uploads or
+ * Workspace file bindings. */
+export const SESSION_FILE_LIMITS = {
+  maxFiles: 25,
+  maxFileBytes: 10 * 1024 * 1024,
+  maxTotalBytes: 150 * 1024 * 1024,
+} as const;
+
+export interface SessionFileQuota {
+  files_count: number;
+  total_bytes: number;
+  max_files: number;
+  max_file_bytes: number;
+  max_total_bytes: number;
+}
+
+/** Short-lived, read-only URL for previewing one collected Session output. */
+export interface ArtifactPreviewGrant {
+  url: string;
+  expires_at: string;
+}
+
+/** Package members included in a saved HTML Bundle. */
+export interface ArtifactBundleManifest {
+  members: Array<{ path: string; size_bytes: number }>;
+  entry_path?: string;
+}

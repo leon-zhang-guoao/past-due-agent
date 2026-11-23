@@ -1,0 +1,13 @@
+{
+  "name": "base-skill-coverage",
+  "description": "Cross-harness, cross-model and cross-sandbox coverage for base Agent/Session and Custom Skill capabilities.",
+  "configuration": {
+    "harness": ["default", "deepagents", "strands"],
+    "model": ["azure-gpt-o4-mini", "azure-gpt-5.4-mini"],
+    "sandbox": ["opensandbox", "openshell"],
+    "topology": "single",
+    "skill": true,
+    "mcp": false
+  },
+  "case_files": ["base.json", "skill.json"]
+}

@@ -1,0 +1,27 @@
+# Independent deployment for OMA Builder MCP. This file deliberately does not
+# start, mount, or depend on oma-server; the only integration is OMA_BASE_URL.
+#
+# From this directory:
+#   cp .env.example .env
+#   docker compose up --build -d
+services:
+  oma-builder-mcp:
+    build:
+      context: ../..
+      dockerfile: apps/builder-mcp/Dockerfile
+    image: openma/builder-mcp:dev
+    ports:
+      - "${BUILDER_MCP_PORT:-3008}:3008"
+    environment:
+      PORT: "3008"
+      HOST: "0.0.0.0"
+      OMA_BASE_URL: ${OMA_BASE_URL:?Set OMA_BASE_URL in .env}
+      OMA_API_KEY: ${OMA_API_KEY:?Set OMA_API_KEY in .env}
+      BUILDER_MCP_API_KEY: ${BUILDER_MCP_API_KEY:?Set BUILDER_MCP_API_KEY in .env}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3008/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

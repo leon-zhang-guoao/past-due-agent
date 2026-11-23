@@ -1,0 +1,356 @@
+{
+  "scope": "OMA on-premise main-node in external execution mode, with an in-process Session Execution Worker and an isolated sandbox served by external sandbox-worker",
+  "assumptions": [
+    "Session and sandbox already provisioned",
+    "DefaultHarness example",
+    "Configured model endpoint location is deployment-dependent",
+    "All animation timing is illustrative, not measured"
+  ],
+  "omitted": [
+    "Provisioning",
+    "Vault",
+    "Memory stores",
+    "MCP",
+    "Delegation",
+    "Temporal",
+    "Evaluation",
+    "Recovery",
+    "LocalSubprocess alternative"
+  ],
+  "boundaries": [
+    {
+      "id": "main",
+      "x": 410,
+      "y": 230,
+      "w": 1110,
+      "h": 665,
+      "title": "OMA Platform",
+      "subtitle": "API + Session execution + durable state",
+      "kind": "host"
+    },
+    {
+      "id": "session",
+      "x": 770,
+      "y": 365,
+      "w": 425,
+      "h": 295,
+      "title": "SESSION EXECUTION WORKER",
+      "subtitle": "Runs the Harness for each Session",
+      "kind": "runtime"
+    },
+    {
+      "id": "execution",
+      "x": 1555,
+      "y": 405,
+      "w": 335,
+      "h": 485,
+      "title": "ISOLATED EXECUTION",
+      "subtitle": "One configured provider",
+      "kind": "execution"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "x": 105,
+      "y": 405,
+      "w": 250,
+      "h": 130,
+      "title": "Console / API",
+      "lines": [
+        "Send a message",
+        "Observe the Session"
+      ],
+      "role": "client",
+      "evidence": [
+        "apps/main-node/src/lib/node-session-router.ts:62"
+      ]
+    },
+    {
+      "id": "api",
+      "x": 455,
+      "y": 405,
+      "w": 265,
+      "h": 130,
+      "title": "Session API",
+      "lines": [
+        "POST /events",
+        "Accept + persist input"
+      ],
+      "role": "control",
+      "evidence": [
+        "apps/main-node/src/lib/node-session-router.ts:62"
+      ]
+    },
+    {
+      "id": "config",
+      "x": 455,
+      "y": 590,
+      "w": 265,
+      "h": 115,
+      "title": "Agent snapshot",
+      "lines": [
+        "Model \u00b7 tools \u00b7 skills",
+        "Configuration, not a process"
+      ],
+      "role": "config",
+      "evidence": [
+        "apps/main-node/src/registry.ts:484",
+        "AGENTS.md:15"
+      ]
+    },
+    {
+      "id": "harness",
+      "x": 805,
+      "y": 450,
+      "w": 355,
+      "h": 165,
+      "title": "Harness",
+      "lines": [
+        "History \u2192 model \u2192 tools",
+        "One loop, pluggable strategy"
+      ],
+      "role": "execution",
+      "evidence": [
+        "apps/main-node/src/lib/node-harness-factory.ts:7",
+        "apps/agent/src/harness/default-loop.ts:365"
+      ]
+    },
+    {
+      "id": "log",
+      "x": 455,
+      "y": 760,
+      "w": 310,
+      "h": 120,
+      "title": "SQL event log",
+      "lines": [
+        "SQLite or PostgreSQL",
+        "Ordered Session events"
+      ],
+      "role": "state",
+      "evidence": [
+        "apps/main-node/src/lib/node-harness-runtime.ts:179",
+        "apps/main-node/src/lib/node-session-execution-runner.ts:57"
+      ]
+    },
+    {
+      "id": "hub",
+      "x": 820,
+      "y": 760,
+      "w": 345,
+      "h": 120,
+      "title": "EventStreamHub",
+      "lines": [
+        "Persisted events + live deltas",
+        "SSE to the client"
+      ],
+      "role": "events",
+      "evidence": [
+        "apps/main-node/src/lib/node-harness-runtime.ts:179",
+        "apps/main-node/src/lib/node-harness-runtime.ts:214",
+        "apps/main-node/src/lib/node-session-router.ts:151"
+      ]
+    },
+    {
+      "id": "ops",
+      "x": 1230,
+      "y": 665,
+      "w": 255,
+      "h": 155,
+      "title": "Sandbox work",
+      "lines": [
+        "Work + results \u00b7 SQL-backed",
+        "Delivered via worker APIs"
+      ],
+      "role": "state",
+      "evidence": [
+        "apps/main-node/src/lib/remote-sandbox-provider.ts:405",
+        "apps/main-node/src/lib/remote-sandbox-provider.ts:707"
+      ]
+    },
+    {
+      "id": "model",
+      "x": 1585,
+      "y": 250,
+      "w": 280,
+      "h": 115,
+      "title": "Model endpoint",
+      "lines": [
+        "Configured provider",
+        "Deployment-specific location"
+      ],
+      "role": "model",
+      "evidence": [
+        "apps/agent/src/harness/default-loop.ts:365"
+      ]
+    },
+    {
+      "id": "worker",
+      "x": 1590,
+      "y": 480,
+      "w": 270,
+      "h": 135,
+      "title": "sandbox-worker",
+      "lines": [
+        "Poll via worker APIs",
+        "Executes via runtime adapter"
+      ],
+      "role": "execution",
+      "evidence": [
+        "apps/sandbox-worker/src/runtime-adapter.ts:9",
+        "apps/sandbox-worker/src/index.ts:1"
+      ]
+    },
+    {
+      "id": "sandbox",
+      "x": 1590,
+      "y": 710,
+      "w": 270,
+      "h": 145,
+      "title": "Isolated sandbox",
+      "lines": [
+        "Execute / read / write",
+        "Workspace + tool output"
+      ],
+      "role": "execution",
+      "evidence": [
+        "apps/sandbox-worker/src/runtime-adapter.ts:67",
+        "apps/main-node/src/lib/remote-sandbox-provider.ts:405"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "request",
+      "from": "client",
+      "to": "api",
+      "kind": "request",
+      "d": "M355 470 L455 470",
+      "evidence": "apps/main-node/src/lib/node-session-router.ts:62"
+    },
+    {
+      "id": "input-write",
+      "from": "api",
+      "to": "log",
+      "kind": "event",
+      "d": "M480 535 L480 575 L432 575 L432 815 L455 815",
+      "evidence": "apps/main-node/src/lib/node-session-router.ts:76"
+    },
+    {
+      "id": "input-claim",
+      "from": "log",
+      "to": "harness",
+      "kind": "request",
+      "d": "M765 787 L785 787 L785 550 L805 550",
+      "via": "Session worker claims persisted input and refreshes history",
+      "evidence": "apps/main-node/src/lib/node-session-execution-runner.ts:57"
+    },
+    {
+      "id": "binding",
+      "from": "config",
+      "to": "harness",
+      "kind": "binding",
+      "d": "M720 646 L752 646 L752 590 L805 590",
+      "evidence": "apps/main-node/src/registry.ts:484"
+    },
+    {
+      "id": "model-request",
+      "from": "harness",
+      "to": "model",
+      "kind": "request",
+      "d": "M1160 493 L1260 493 Q1280 493 1280 473 L1280 307 L1585 307",
+      "evidence": "apps/agent/src/harness/default-loop.ts:365"
+    },
+    {
+      "id": "model-response",
+      "from": "model",
+      "to": "harness",
+      "kind": "response",
+      "d": "M1585 336 L1310 336 L1310 520 L1160 520",
+      "evidence": "apps/agent/src/harness/default-loop.ts:365"
+    },
+    {
+      "id": "tool-command",
+      "from": "harness",
+      "to": "ops",
+      "kind": "request",
+      "d": "M1160 560 L1210 560 L1210 704 L1230 704",
+      "evidence": "apps/main-node/src/lib/remote-sandbox-provider.ts:405"
+    },
+    {
+      "id": "work-claim",
+      "from": "ops",
+      "to": "worker",
+      "kind": "request",
+      "d": "M1485 705 L1538 705 L1538 520 L1590 520",
+      "via": "Authenticated worker polling APIs; logical command handoff",
+      "evidence": "apps/sandbox-worker/src/index.ts:1"
+    },
+    {
+      "id": "exec",
+      "from": "worker",
+      "to": "sandbox",
+      "kind": "request",
+      "d": "M1688 615 L1688 710",
+      "evidence": "apps/sandbox-worker/src/runtime-adapter.ts:67"
+    },
+    {
+      "id": "stdout",
+      "from": "sandbox",
+      "to": "worker",
+      "kind": "response",
+      "d": "M1760 710 L1760 615",
+      "evidence": "apps/sandbox-worker/src/runtime-adapter.ts:67"
+    },
+    {
+      "id": "work-result",
+      "from": "worker",
+      "to": "ops",
+      "kind": "response",
+      "d": "M1590 565 L1563 565 L1563 752 L1485 752",
+      "via": "Worker result callback to main-node; no direct database access",
+      "evidence": "apps/main-node/src/lib/remote-sandbox-provider.ts:707"
+    },
+    {
+      "id": "tool-result",
+      "from": "ops",
+      "to": "harness",
+      "kind": "response",
+      "d": "M1230 775 L1188 775 L1188 597 L1160 597",
+      "evidence": "apps/main-node/src/lib/remote-sandbox-provider.ts:417"
+    },
+    {
+      "id": "event-write",
+      "from": "harness",
+      "to": "log",
+      "kind": "event",
+      "d": "M930 615 L930 700 L742 700 L742 760",
+      "evidence": "apps/main-node/src/lib/node-harness-runtime.ts:179"
+    },
+    {
+      "id": "publish",
+      "from": "log",
+      "to": "hub",
+      "kind": "event",
+      "d": "M765 830 L820 830",
+      "via": "After append resolves, NodeHarnessRuntime publishes stored event to hub",
+      "evidence": "apps/main-node/src/lib/node-harness-runtime.ts:186"
+    },
+    {
+      "id": "live-delta",
+      "from": "harness",
+      "to": "hub",
+      "kind": "live",
+      "d": "M1025 615 L1025 760",
+      "evidence": "apps/main-node/src/lib/node-harness-runtime.ts:224"
+    },
+    {
+      "id": "sse",
+      "from": "hub",
+      "to": "client",
+      "kind": "event",
+      "d": "M820 852 L820 925 L230 925 L230 535",
+      "evidence": "apps/main-node/src/lib/node-session-router.ts:151"
+    }
+  ]
+}

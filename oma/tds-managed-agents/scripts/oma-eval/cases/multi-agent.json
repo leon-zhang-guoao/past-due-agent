@@ -1,0 +1,11 @@
+{
+  "cases": [
+    {
+      "suffix": "delegation",
+      "when": { "topology": "multiple" },
+      "description": "Coordinator delegates work to a callable agent.",
+      "messages": ["Delegate a concise request to a callable agent, then reply with exactly ${CASE_PREFIX}_DELEGATED."],
+      "reward": { "type": "verifiable", "scorer": "threadCreated", "opts": { "minCount": 1 } }
+    }
+  ]
+}

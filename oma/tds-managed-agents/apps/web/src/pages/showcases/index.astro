@@ -1,0 +1,63 @@
+---
+import Base from "../../layouts/Base.astro";
+
+const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, "");
+const withBase = (path: string) => `${BASE_PATH}${path}`;
+
+const scenarios = [
+  {
+    eyebrow: "01 / BUSINESS INVESTIGATION",
+    title: "From a Slack question to a data-backed answer.",
+    description: "Follow a request through a durable Session, Open Atlas MCP, and an evidence-backed reply.",
+    href: "/showcases/slack-business-investigation/",
+    tone: "dark",
+  },
+  {
+    eyebrow: "02 / AGENT OPERATIONS",
+    title: "Recover, inspect, and upgrade safely.",
+    description: "See how the Control Plane makes interruptions, recovery, and Agent version changes explainable.",
+    href: "/showcases/agent-operations/",
+    tone: "sand",
+  },
+];
+---
+
+<Base title="OMA Showcases" description="Explore two complete OMA scenarios and five interactive explainers for Sessions, Vault credentials, Harnesses, Agent version snapshots, and sandbox execution." canonical="/showcases/">
+  <section class="showcase-index-hero">
+    <p>OMA SHOWCASES</p>
+    <h1>Start with a story<br />that feels like real work.</h1>
+    <span>Choose the view that matches your question. Then run the same ideas in your own OMA Control Plane.</span>
+  </section>
+  <section class="scenario-grid">
+    {scenarios.map((scenario) => (
+      <a href={withBase(scenario.href)} class:list={["scenario-card", scenario.tone]}>
+        <div><p>{scenario.eyebrow}</p><h2>{scenario.title}</h2><span>{scenario.description}</span></div>
+        <footer><b>Explore this Showcase</b><i>→</i></footer>
+      </a>
+    ))}
+  </section>
+  <section class="mechanism-entry">
+    <div>
+      <p>INTERACTIVE EXPLAINERS / 核心机制</p>
+      <h2>See how OMA works<br />beneath the scenarios.</h2>
+      <span>Explore five physical models of durable Sessions, Vault-backed requests, pluggable Harnesses, Agent version snapshots, and on-demand sandboxes. Each motion explains one platform behavior.</span>
+      <nav aria-label="Choose language for the interactive mechanisms"><a href={withBase("/showcases/mechanisms/")}>Explore in English <b>→</b></a><a href={withBase("/showcases/mechanisms/zh/")}>中文版 <b>→</b></a></nav>
+    </div>
+    <div class="mechanism-track" aria-hidden="true"><i>01</i><strong>SESSION</strong><i>02</i><strong>VAULT</strong><i>03</i><strong>HARNESS</strong><i>04</i><strong>VERSION</strong><i>05</i><strong>SANDBOX</strong></div>
+  </section>
+  <section class="journey">
+    <p>THE PATH</p>
+    <h2>See it. Run it. Operate it.</h2>
+    <div class="journey-steps">
+      <a href={withBase("/")}><b>01</b><strong>Homepage</strong><span>See the 30-second story and the platform’s operating model.</span></a>
+      <a href={withBase("/quickstart/")}><b>02</b><strong>Quickstart</strong><span>Create one Agent, one Session, and inspect the evidence.</span></a>
+      <a href={withBase("/videos/")}><b>03</b><strong>Demonstrations</strong><span>Watch the complete introduction and focused technical stories.</span></a>
+      <a href="/"><b>04</b><strong>Open Console</strong><span>Move from understanding OMA to operating it on your infrastructure.</span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .showcase-index-hero { background: #24313b; color: #f1f3f1; padding: clamp(5rem, 10vw, 9rem) max(1.5rem, calc((100vw - 78rem) / 2)); }.showcase-index-hero p, .journey > p { color: #9eabb9; font: 600 .7rem var(--font-mono); letter-spacing: .13em; }.showcase-index-hero h1 { font: 600 clamp(3rem, 6vw, 6rem)/.94 var(--font-display); letter-spacing: -.06em; margin: 1.2rem 0 1.5rem; }.showcase-index-hero span { color: #c0ccd4; display: block; line-height: 1.65; max-width: 34rem; }.scenario-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 78rem; margin: 0 auto; padding: clamp(4rem, 8vw, 7rem) 1.5rem; }.scenario-card { color: #f1f1ee; display: flex; flex-direction: column; justify-content: space-between; min-height: 27rem; padding: 1.7rem; text-decoration: none; }.scenario-card:hover { text-decoration: none; }.scenario-card.dark { background: #202a33; }.scenario-card.sand { background: #e9ded5; color: #201e1c; }.scenario-card p { color: #9fb2bd; font: 600 .7rem var(--font-mono); letter-spacing: .1em; }.scenario-card.sand p { color: #846d5c; }.scenario-card h2 { font: 600 clamp(2rem, 3.5vw, 3.5rem)/1 var(--font-display); letter-spacing: -.05em; margin: 1.2rem 0 1rem; max-width: 29rem; }.scenario-card span { color: #bac6cd; display: block; font-size: .97rem; line-height: 1.6; max-width: 28rem; }.scenario-card.sand span { color: #66584e; }.scenario-card footer { align-items: center; border-top: 1px solid currentColor; display: flex; font-size: .86rem; justify-content: space-between; padding-top: 1rem; }.scenario-card i { color: #ff927d; font-size: 1.35rem; font-style: normal; }.journey { background: var(--color-bg-surface); padding: clamp(5rem, 9vw, 8rem) max(1.5rem, calc((100vw - 78rem) / 2)); }.journey h2 { font: 600 clamp(2.5rem, 4.5vw, 4.5rem)/.95 var(--font-display); letter-spacing: -.055em; margin: .9rem 0 3rem; }.journey-steps { border-top: 1px solid var(--color-border); display: grid; grid-template-columns: repeat(4, 1fr); }.journey-steps a { border-right: 1px solid var(--color-border); color: var(--color-fg); display: flex; flex-direction: column; min-height: 12rem; padding: 1.25rem 1.1rem; text-decoration: none; }.journey-steps a:first-child { padding-left: 0; }.journey-steps a:last-child { border-right: 0; }.journey-steps a:hover strong { color: var(--color-brand-hover); }.journey-steps b { color: var(--color-brand-hover); font: .72rem var(--font-mono); }.journey-steps strong { font-size: 1rem; margin-top: 1.3rem; transition: color 160ms ease; }.journey-steps span { color: var(--color-fg-muted); font-size: .86rem; line-height: 1.5; margin-top: .5rem; max-width: 14rem; } @media(max-width:760px){.scenario-grid{grid-template-columns:1fr;padding-left:1rem;padding-right:1rem}.scenario-card{min-height:20rem}.showcase-index-hero{padding-left:1rem;padding-right:1rem}.journey{padding-left:1rem;padding-right:1rem}.journey-steps{grid-template-columns:1fr 1fr}.journey-steps a:nth-child(2){border-right:0}.journey-steps a:nth-child(3),.journey-steps a:nth-child(4){border-top:1px solid var(--color-border)}.journey-steps a:nth-child(3){padding-left:0}}
+  .mechanism-entry{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(15rem,.8fr);gap:clamp(2rem,7vw,7rem);align-items:center;padding:clamp(3rem,6vw,5rem);background:#edf3f0;max-width:78rem;margin:0 auto clamp(4rem,7vw,7rem);border-radius:.8rem}.mechanism-entry p{color:#39767a;font:700 .7rem var(--font-mono);letter-spacing:.12em;margin:0}.mechanism-entry h2{font:600 clamp(2.2rem,4vw,4rem)/1 var(--font-display);letter-spacing:-.05em;margin:1.2rem 0}.mechanism-entry span{display:block;color:var(--color-fg-muted);line-height:1.65;max-width:35rem}.mechanism-entry nav{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:2rem}.mechanism-entry nav a{padding:.8rem 1rem;background:#234b51;color:#fff;border-radius:.4rem;text-decoration:none;font-size:.86rem;font-weight:700}.mechanism-entry nav a:last-child{background:#fff;color:#234b51;border:1px solid #9bbab6}.mechanism-entry nav b{margin-left:.6rem}.mechanism-track{border:1px solid #b3ceca;border-radius:.7rem;padding:1.2rem;display:grid;grid-template-columns:auto 1fr;gap:0;transform:rotate(-3deg);box-shadow:0 18px 28px #294c4c1c}.mechanism-track i,.mechanism-track strong{padding:.85rem;border-bottom:1px solid #c2d8d4;font:700 .76rem var(--font-mono);font-style:normal}.mechanism-track i{color:#4c9193}.mechanism-track strong{color:#21434a}.mechanism-track i:nth-last-child(2),.mechanism-track strong:last-child{border-bottom:0}@media(max-width:760px){.mechanism-entry{grid-template-columns:1fr;border-radius:0;padding:3rem 1rem;margin-bottom:3rem}.mechanism-track{display:none}}
+</style>

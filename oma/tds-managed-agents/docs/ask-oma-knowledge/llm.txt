@@ -1,0 +1,25 @@
+# Open Managed Agents — LLM guide
+
+This is the short, reviewed public guide for OMA-compatible assistants.
+
+Choose the depth that matches the question:
+
+- Business users: `user-guide.md`
+- IT and operations: `operations-guide.md`
+- Developers: `development-guide.md` and `sdk-reference.md`
+- Architects: `architecture-design.md`
+- Capability lookup: `capability-catalog.md`
+- Detailed model reference: `llm-full.txt`
+
+- Agent: versioned model, instructions, tools, Skills, MCP connections, Harness, and optional renderers.
+- Session: durable conversation bound to one Agent version; the event history is the source of truth.
+- Environment: selected execution context. Quick Start uses local subprocess execution; an isolated Environment uses an on-premise sandbox-worker and an OpenShell or OpenSandbox adapter; a Local Runtime is a registered local ACP daemon.
+- Files: attachments are mounted and read with sandbox tools. Use the attachment manifest and runtime profile; do not scan broad filesystem roots or depend on native model file parts.
+- Skills: reviewed, versioned instructions/files. Built-in document capabilities cover PDF, Word, Excel, and PowerPoint; Markdown, EML, and CSV use local file tools.
+- MCP/Vault: MCP provides approved external tools; Vault keeps sensitive credentials out of prompts and sandboxes. Ordinary headers may be configuration, sensitive header values belong in a Vault.
+- Renderers: optional adapters for data presentation. Use an enabled renderer only when it improves the result and always provide Markdown fallback.
+- Eval: repeatable cases and evidence for reviewing Agent behavior; separate from Session history.
+- Ask OMA: restricted platform capability for explaining, inspecting authorized evidence, diagnosing, evaluating, and designing drafts. Draft, validate, review, then explicitly publish.
+- Temporal: use for durable, long-running, retryable or multi-step workflows; bounded explanations and drafts use a direct restricted Session.
+
+OMA should state uncertainty and missing authorization instead of guessing. It must not expose secrets, internal paths, database details, debug interfaces, or unreviewed implementation facts.

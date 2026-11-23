@@ -1,0 +1,170 @@
+[
+  {
+    "edge": "request",
+    "start": 6.975,
+    "duration": 1.125,
+    "meaning": "Client posts a user message"
+  },
+  {
+    "edge": "input-write",
+    "start": 8.25,
+    "duration": 1.2,
+    "meaning": "API appends input to the Session log"
+  },
+  {
+    "edge": "input-claim",
+    "start": 9.6,
+    "duration": 1.425,
+    "meaning": "Session worker claims persisted input"
+  },
+  {
+    "edge": "binding",
+    "start": 11.25,
+    "duration": 1.05,
+    "meaning": "Illustrate the existing frozen configuration binding"
+  },
+  {
+    "edge": "model-request",
+    "start": 16.35,
+    "duration": 1.5,
+    "meaning": "Harness asks the model for the next action"
+  },
+  {
+    "edge": "model-response",
+    "start": 18.525,
+    "duration": 1.5,
+    "meaning": "Model response includes a tool decision"
+  },
+  {
+    "edge": "live-delta",
+    "start": 19.275,
+    "duration": 0.75,
+    "meaning": "Transient model stream handled by the Harness"
+  },
+  {
+    "edge": "sse",
+    "start": 20.175,
+    "duration": 1.05,
+    "meaning": "Hub streams transient deltas to the client"
+  },
+  {
+    "edge": "event-write",
+    "start": 21.3,
+    "duration": 0.675,
+    "meaning": "Canonical model-related event appended during the turn"
+  },
+  {
+    "edge": "publish",
+    "start": 22.05,
+    "duration": 0.45,
+    "meaning": "Publish after persistence"
+  },
+  {
+    "edge": "sse",
+    "start": 22.575,
+    "duration": 0.975,
+    "meaning": "Client receives canonical event"
+  },
+  {
+    "edge": "event-write",
+    "start": 24.15,
+    "duration": 0.45,
+    "meaning": "Record tool use before sandbox execution"
+  },
+  {
+    "edge": "publish",
+    "start": 24.675,
+    "duration": 0.375,
+    "meaning": "Publish persisted tool-use event"
+  },
+  {
+    "edge": "tool-command",
+    "start": 25.125,
+    "duration": 0.825,
+    "meaning": "Queued executor enqueues sandbox.exec"
+  },
+  {
+    "edge": "work-claim",
+    "start": 26.175,
+    "duration": 1.2,
+    "meaning": "Worker claims the command through authenticated polling APIs"
+  },
+  {
+    "edge": "exec",
+    "start": 27.6,
+    "duration": 0.825,
+    "meaning": "Runtime adapter executes inside the sandbox"
+  },
+  {
+    "edge": "stdout",
+    "start": 29.175,
+    "duration": 0.825,
+    "meaning": "Sandbox returns output to the runtime adapter"
+  },
+  {
+    "edge": "work-result",
+    "start": 30.225,
+    "duration": 0.9,
+    "meaning": "Worker posts result to main-node APIs"
+  },
+  {
+    "edge": "tool-result",
+    "start": 31.35,
+    "duration": 0.9,
+    "meaning": "Queued executor returns the result to the Harness"
+  },
+  {
+    "edge": "event-write",
+    "start": 32.325,
+    "duration": 0.45,
+    "meaning": "Record tool result"
+  },
+  {
+    "edge": "publish",
+    "start": 32.85,
+    "duration": 0.375,
+    "meaning": "Publish persisted result event"
+  },
+  {
+    "edge": "model-request",
+    "start": 32.325,
+    "duration": 0.825,
+    "meaning": "Model receives the tool result in its next step"
+  },
+  {
+    "edge": "model-response",
+    "start": 33.3,
+    "duration": 0.825,
+    "meaning": "Model completes its response"
+  },
+  {
+    "edge": "event-write",
+    "start": 35.175,
+    "duration": 0.825,
+    "meaning": "Observability close-up: append canonical completion event"
+  },
+  {
+    "edge": "publish",
+    "start": 36.15,
+    "duration": 0.675,
+    "meaning": "Observability close-up: persistence precedes publish"
+  },
+  {
+    "edge": "sse",
+    "start": 37.05,
+    "duration": 1.35,
+    "meaning": "Stream persisted event to the client"
+  },
+  {
+    "edge": "live-delta",
+    "start": 37.725,
+    "duration": 0.825,
+    "meaning": "Illustrative recap of the separate ephemeral stream path"
+  },
+  {
+    "edge": "sse",
+    "start": 38.85,
+    "duration": 1.125,
+    "meaning": "Illustrative recap of live stream delivery"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "name": "@open-managed-agents/operator-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "tsx src/index.ts", "start": "tsx src/index.ts", "test": "vitest run", "typecheck": "tsc --noEmit" },
+  "dependencies": { "@modelcontextprotocol/sdk": "^1.29.0", "zod": "4.3.6" },
+  "devDependencies": { "@types/node": "^25.6.0", "tsx": "^4.19.0", "typescript": "^5.8.0", "vitest": "^4.1.4" }
+}

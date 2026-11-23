@@ -1,0 +1,30 @@
+{
+  "process_name": "Customer credit-limit increase",
+  "start_event": "Account manager submits a credit-limit increase request",
+  "nodes": [
+    { "id": "submit", "label": "Submit request", "owner": "Account manager", "kind": "task" },
+    { "id": "validate", "label": "Validate required documents", "owner": "Credit operations", "kind": "task" },
+    { "id": "risk", "label": "Risk score below policy threshold?", "owner": "Credit engine", "kind": "decision" },
+    { "id": "auto_approve", "label": "Approve automatically", "owner": "Credit engine", "kind": "task" },
+    { "id": "analyst", "label": "Credit analyst review", "owner": "Credit analyst", "kind": "task" },
+    { "id": "director", "label": "Director approval", "owner": "Finance director", "kind": "task" },
+    { "id": "reject", "label": "Reject and notify account manager", "owner": "Credit operations", "kind": "task" },
+    { "id": "publish", "label": "Update credit limit and notify customer", "owner": "ERP integration", "kind": "task" }
+  ],
+  "transitions": [
+    { "from": "submit", "to": "validate" },
+    { "from": "validate", "to": "risk" },
+    { "from": "risk", "to": "auto_approve", "condition": "Yes: increase <= 10%" },
+    { "from": "risk", "to": "analyst", "condition": "No or increase > 10%" },
+    { "from": "analyst", "to": "director", "condition": "increase > 25%" },
+    { "from": "analyst", "to": "publish", "condition": "increase <= 25%" },
+    { "from": "director", "to": "publish", "condition": "Approved" },
+    { "from": "director", "to": "reject", "condition": "Rejected" },
+    { "from": "auto_approve", "to": "publish" }
+  ],
+  "policy": {
+    "auto_approval_max_increase_pct": 10,
+    "director_approval_threshold_pct": 25,
+    "documents_required": ["latest financial statements", "customer request", "risk score"]
+  }
+}

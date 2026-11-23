@@ -1,0 +1,50 @@
+{
+  "base_url": "http://fca-vm-dev-edge-3.synnex.org:8787",
+  "agent_id": "agent-ulcqhm0kz1x808t2",
+  "environment_id": "env-dgy3bp6ryfk2wkp1",
+  "generated_at": "2026-07-26T14:09:01.641Z",
+  "passed": 0,
+  "failed": 4,
+  "results": [
+    {
+      "case_id": "lifecycle-response",
+      "run_id": "evrun-k3dgajkxvoi75ykv",
+      "status": "completed",
+      "task_status": "completed",
+      "reward": 0,
+      "session_id": "sess-6e6daflb5gkjhv30",
+      "trajectory_id": "tr-41ev1jwohli7yryf",
+      "passed": false
+    },
+    {
+      "case_id": "bash-execution",
+      "run_id": "evrun-088iry6df7nauyo5",
+      "status": "completed",
+      "task_status": "completed",
+      "reward": 0,
+      "session_id": "sess-njpe9o4xyzu3rm4s",
+      "trajectory_id": "tr-naumrxnnbp7wfd3f",
+      "passed": false
+    },
+    {
+      "case_id": "file-write",
+      "run_id": "evrun-rd74awr6nfoyyvfp",
+      "status": "completed",
+      "task_status": "completed",
+      "reward": 0,
+      "session_id": "sess-nzle26zpq6uzb8l8",
+      "trajectory_id": "tr-7s54o2a16e92r4pg",
+      "passed": false
+    },
+    {
+      "case_id": "multi-message",
+      "run_id": "evrun-7gw3hs6t02bihwst",
+      "status": "completed",
+      "task_status": "completed",
+      "reward": 0,
+      "session_id": "sess-4khxrqv98pekknpp",
+      "trajectory_id": "tr-hgs9qi6lxxulde4g",
+      "passed": false
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+[Unit]
+Description=Open Managed Agents standalone sandbox worker (%i)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/oma/sandbox-worker/current
+ExecStart=%h/oma/sandbox-worker/current/bin/oma-sandbox-worker %h/.config/oma/sandbox-worker/%i.env
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=30
+UMask=0077
+
+[Install]
+WantedBy=default.target

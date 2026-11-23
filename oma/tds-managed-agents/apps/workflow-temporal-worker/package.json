@@ -1,0 +1,22 @@
+{
+  "name": "@open-managed-agents/workflow-temporal-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/worker.ts",
+  "scripts": {
+    "dev": "tsx watch src/worker.ts",
+    "start": "tsx src/worker.ts",
+    "start:env": "bash scripts/start-worker.sh",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@open-managed-agents/workflow-engine": "workspace:*",
+    "@temporalio/activity": "^1.22.0",
+    "@temporalio/client": "^1.22.0",
+    "@temporalio/worker": "^1.22.0",
+    "@temporalio/workflow": "^1.22.0"
+  },
+  "devDependencies": { "tsx": "^4.19.0" }
+}

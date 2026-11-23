@@ -1,0 +1,14 @@
+{
+  "name": "@open-managed-agents/agent-schedules",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./test-fakes": "./src/test-fakes.ts"
+  },
+  "dependencies": {
+    "@open-managed-agents/sessions-store": "workspace:*",
+    "@open-managed-agents/sql-client": "workspace:*"
+  }
+}

@@ -1,0 +1,1 @@
+ALTER TABLE `session_execution_inputs` ADD `lease_epoch` integer DEFAULT 0 NOT NULL;

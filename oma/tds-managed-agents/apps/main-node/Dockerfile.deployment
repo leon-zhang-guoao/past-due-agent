@@ -1,0 +1,158 @@
+# OMA deployment image.
+#
+# This is deliberately separate from Dockerfile, which remains the development
+# and source-available image. This image bundles the Node service, builds the
+# Console, and copies neither the workspace source nor sourcemaps into the
+# runtime stage.
+#
+# Build (Linux x86_64 target from any buildx host):
+#   docker buildx build --platform linux/amd64 \
+#     --secret id=nvidia_packages_read_token,env=NODE_AUTH_TOKEN \
+#     -f apps/main-node/Dockerfile.deployment \
+#     -t openma/main-node:deployment --load .
+
+FROM node:22-slim AS build
+
+# better-sqlite3 may compile from source for the target Linux architecture.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends python3 build-essential \
+  && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace
+
+# Keep the dependency install cacheable, as in the development Dockerfile.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc .pnpm-approve-builds.json ./
+COPY apps/main-node/package.json apps/main-node/
+COPY apps/main/package.json apps/main/
+COPY apps/agent/package.json apps/agent/
+COPY apps/integrations/package.json apps/integrations/
+COPY apps/console/package.json apps/console/
+COPY apps/docs/package.json apps/docs/
+COPY apps/web/package.json apps/web/
+COPY packages packages
+
+COPY scripts/docker/install-workspace-deps.sh /usr/local/bin/oma-install-workspace-deps
+RUN --mount=type=secret,id=nvidia_packages_read_token,required=true \
+  corepack enable \
+  && sh /usr/local/bin/oma-install-workspace-deps \
+      --filter open-managed-agents \
+      --filter @open-managed-agents/main-node... \
+      --filter managed-agents-console... \
+      --filter @open-managed-agents/web...
+
+# Source files only exist in this build stage.
+COPY apps/main-node apps/main-node
+COPY apps/main apps/main
+COPY apps/agent apps/agent
+COPY apps/console apps/console
+COPY apps/web apps/web
+COPY docs/on-prem-oma-user-guide.html docs/on-prem-oma-user-guide.html
+COPY docs/on-prem-oma-sdk-reference.html docs/on-prem-oma-sdk-reference.html
+COPY tsconfig.json ./
+
+# Exercise the same SQLite migration runner as startup before publishing an
+# image. A successful bundle build alone cannot detect conflicting SQL.
+RUN cd /workspace/apps/main-node \
+  && node --input-type=module -e "\
+    import Database from 'better-sqlite3'; \
+    import { drizzle } from 'drizzle-orm/better-sqlite3'; \
+    import { migrate } from 'drizzle-orm/better-sqlite3/migrator'; \
+    const raw = new Database(':memory:'); \
+    migrate(drizzle(raw), { migrationsFolder: './migrations-sqlite' }); \
+    raw.close();"
+
+# The runtime stage removes any map files defensively, so a future Vite
+# configuration change cannot put sourcemaps in the release image.
+ARG OMA_RELEASE_TAG=
+ENV VITE_OMA_RELEASE_TAG=$OMA_RELEASE_TAG
+RUN pnpm --filter managed-agents-console exec vite build
+
+# Build the static Showcase under the route served by main-node.
+ARG SHOWCASE_BASE_PATH=/showcase
+ENV PUBLIC_BASE_PATH=$SHOWCASE_BASE_PATH
+RUN pnpm --filter @open-managed-agents/web build
+
+# Bundle all workspace and ordinary JS dependencies into one ESM entrypoint.
+# createRequire keeps CommonJS-style dynamic require() calls in transitive
+# packages working under Node's ESM loader.
+# Keep native/optional modules and Playwright external. Playwright's BiDi
+# adapter requires optional chromium-bidi modules that are not needed by OMA's
+# launch path; leaving Playwright in node_modules avoids bundling those imports.
+RUN pnpm exec esbuild apps/main-node/src/index.ts \
+      --bundle \
+      --platform=node \
+      --format=esm \
+      --target=node22 \
+      --banner:js="import { createRequire as createNodeRequire } from 'node:module'; const require = createNodeRequire(import.meta.url);" \
+      --external:better-sqlite3 \
+      --external:sharp \
+      --external:@boxlite-ai/boxlite \
+      --external:@temporalio/client \
+      --external:playwright-core \
+      --outfile=/release/runtime/main-node.mjs
+
+# Bundles are complete now, so remove development-only packages before the
+# runtime stage copies node_modules. pnpm 11.22+ prunes workspace projects
+# recursively while retaining production dependencies such as better-sqlite3.
+RUN CI=true pnpm prune --prod
+
+# Catch missing external production dependencies during image build rather
+# than failing when the deployed container starts.
+RUN test -e /workspace/apps/main-node/node_modules/better-sqlite3/package.json \
+  && test -e /workspace/apps/main-node/node_modules/sharp/package.json
+
+# Clean before the final stage copies files. Deleting in the final stage only
+# hides source maps from the running container; their bytes would still remain
+# in a lower image layer. Keep TypeScript source out for the same reason.
+RUN find /workspace/node_modules /workspace/apps/console/dist /workspace/apps/web/dist /release -type f \
+      \( -name '*.map' -o -name '*.ts' -o -name '*.tsx' -o -name '*.mts' -o -name '*.cts' \) -delete
+
+# Copy the production image scanner as a standalone binary.
+FROM golang:1.25.4-bookworm AS gitleaks
+ARG GITLEAKS_VERSION=v8.30.0
+RUN CGO_ENABLED=0 GOBIN=/out go install github.com/zricethezav/gitleaks/v8@${GITLEAKS_VERSION}
+
+FROM node:22-slim AS runtime
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends curl ca-certificates git python3 \
+  && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# esbuild leaves only the three explicit external modules above. Copying the
+# installed dependency tree also brings their native/transitive dependencies;
+# it does not copy app or workspace source because this stage receives only
+# node_modules, the bundle, migrations, and Console assets.
+COPY --chown=node:node --from=build /workspace/node_modules /app/node_modules
+COPY --chown=node:node --from=build /workspace/apps/main-node/node_modules /app/apps/main-node/node_modules
+COPY --chown=node:node --from=build /release/runtime/main-node.mjs /app/apps/main-node/runtime/main-node.mjs
+COPY --chown=node:node --from=build /workspace/apps/main-node/migrations /app/apps/main-node/migrations
+COPY --chown=node:node --from=build /workspace/apps/main-node/migrations-sqlite /app/apps/main-node/migrations-sqlite
+COPY --chown=node:node --from=build /workspace/apps/console/dist /app/console
+COPY --chown=node:node --from=build /workspace/apps/web/dist /app/showcase
+COPY --from=gitleaks /out/gitleaks /usr/local/bin/gitleaks
+
+# Only the mutable data directory needs a runtime permission change. Applying
+# chown recursively to /app would copy the whole dependency tree into another
+# Docker layer and nearly double the image size.
+RUN mkdir -p /app/data \
+  && chown node:node /app/data \
+  && cd /app/apps/main-node/runtime \
+  && node --input-type=module -e "import.meta.resolve('better-sqlite3'); await import('sharp')" \
+  && test -z "$(find /app -type f \( -name '*.map' -o -name '*.ts' -o -name '*.tsx' -o -name '*.mts' -o -name '*.cts' \) -print -quit)"
+
+ENV NODE_ENV=production
+ENV PORT=8787
+ENV HOST=0.0.0.0
+ENV DATABASE_PATH=/app/data/oma.db
+ENV SANDBOX_WORKDIR=/app/data/sandboxes
+ENV OMA_GITLEAKS_ENABLED=1
+ENV CONSOLE_DIR=/app/console
+ENV SHOWCASE_DIR=/app/showcase
+ENV OMA_MIGRATIONS_ROOT=/app/apps/main-node
+
+EXPOSE 8787
+USER node
+WORKDIR /app/apps/main-node/runtime
+CMD ["node", "main-node.mjs"]

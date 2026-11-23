@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1668" height="940" viewBox="0 0 1668 940">
+  <defs>
+    <linearGradient id="shade" x1="0" y1="0" x2="0.78" y2="0.2">
+      <stop offset="0" stop-color="#071528" stop-opacity=".96"/>
+      <stop offset=".58" stop-color="#071528" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#071528" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#071528" stop-opacity="0"/>
+      <stop offset="1" stop-color="#071528" stop-opacity=".82"/>
+    </linearGradient>
+  </defs>
+  <image href="/showcase/videos/open-atlas-intro-poster.png" width="1668" height="940" preserveAspectRatio="xMidYMid slice"/>
+  <rect width="1668" height="940" fill="url(#shade)"/>
+  <rect width="1668" height="940" fill="url(#bottom)"/>
+  <text x="86" y="116" fill="#78e0d3" font-family="Arial, sans-serif" font-size="23" font-weight="700" letter-spacing="6">OPEN ATLAS INTRODUCTION</text>
+  <text x="86" y="220" fill="#ffffff" font-family="Arial, sans-serif" font-size="62" font-weight="700" letter-spacing="1">BUSINESS DATA,</text>
+  <text x="86" y="289" fill="#ffffff" font-family="Arial, sans-serif" font-size="62" font-weight="700" letter-spacing="1">RESOLVED.</text>
+  <text x="86" y="347" fill="#c0e8e2" font-family="Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="2">ENTITY GRAPH  ·  RESOLVERS  ·  QUERY TO EVIDENCE</text>
+  <rect x="86" y="383" width="270" height="4" rx="2" fill="#f5b84b"/>
+</svg>

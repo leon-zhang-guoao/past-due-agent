@@ -1,0 +1,45 @@
+{
+  "name": "@openma/sdk",
+  "version": "0.1.0-beta.2",
+  "description": "Official TypeScript SDK for the Open Managed Agents platform, including OMA-native runtime and platform APIs.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md"],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "prebuild": "node ../../scripts/generate-sdk-wire-types.mjs",
+    "build": "tsc",
+    "check:wire-types": "node ../../scripts/generate-sdk-wire-types.mjs --check",
+    "test:types": "tsc --noEmit -p test/tsconfig.json",
+    "test:contracts": "vitest run --config ../../apps/main-node/vitest.config.ts sdk-agent-contract.test.ts sdk-session-contract.test.ts sdk-package-evals-contract.test.ts sdk-discovery-contract.test.ts",
+    "test:runtime": "vitest run --config ../../apps/main-node/vitest.config.ts sdk-node-runtime.test.ts",
+    "test": "npm run check:wire-types && npm run build && npm run test:types && npm run test:contracts && node --test test/*.test.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": ["ai", "agents", "managed-agents", "openma", "sdk", "llm", "streaming", "sse"],
+  "license": "Apache-2.0",
+  "homepage": "https://openma.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/open-ma/open-managed-agents",
+    "directory": "packages/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/open-ma/open-managed-agents/issues"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}

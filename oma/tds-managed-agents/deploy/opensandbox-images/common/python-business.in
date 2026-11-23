@@ -1,0 +1,4 @@
+# Upgrade input only. Images install the complete hashed lock, not this file.
+numpy>=2.3,<3
+pandas>=2.3,<4
+openpyxl>=3.1.5,<4

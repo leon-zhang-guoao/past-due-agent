@@ -1,0 +1,16 @@
+[Unit]
+Description=Open Managed Agents sandbox worker (%i)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/webapp/tds-managed-agents/apps/sandbox-worker
+ExecStart=/usr/bin/env bash /webapp/tds-managed-agents/apps/sandbox-worker/scripts/start-worker.sh /etc/oma/sandbox-worker/%i.env
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

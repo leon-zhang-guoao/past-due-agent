@@ -1,0 +1,1 @@
+ALTER TABLE "session_execution_inputs" ADD COLUMN "lease_epoch" bigint DEFAULT 0 NOT NULL;

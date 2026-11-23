@@ -1,0 +1,1 @@
+ALTER TABLE `environment_work_items` ADD `lease_epoch` integer DEFAULT 0 NOT NULL;

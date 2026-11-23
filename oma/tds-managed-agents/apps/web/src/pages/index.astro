@@ -1,0 +1,228 @@
+---
+import Base from "../layouts/Base.astro";
+import ControlSurface from "../components/showcase/ControlSurface.astro";
+import { softwareApplicationSchema } from "../lib/seo";
+
+const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, "");
+const withBase = (path: string) => `${BASE_PATH}${path}`;
+const schemas = [softwareApplicationSchema()];
+---
+
+<Base
+  title="OMA — Run agents where your systems live"
+  description="Operate AI agents on your infrastructure with durable sessions, isolated execution, secure MCP access, and a complete event trail."
+  canonical="/"
+  keywords="on-premise AI agent platform, agent runtime, durable agent sessions, MCP, Open Atlas, Slack agent, self-hosted agent platform"
+  schemas={schemas}
+>
+  <section class="showcase-hero">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="hero-kicker"><span></span> OPEN MANAGED AGENTS</p>
+        <h1>Run agents where<br />your systems live.</h1>
+        <p class="hero-summary">Operate AI agents on your infrastructure with durable sessions, isolated execution, secure MCP access, and a complete event trail.</p>
+        <div class="hero-actions">
+          <a class="button-primary" href="#live-run">Experience the run <span aria-hidden="true">↓</span></a>
+          <a class="button-quiet" href={import.meta.env.BASE_URL + "quickstart/"}>Run it in your OMA <span aria-hidden="true">→</span></a>
+        </div>
+        <dl class="hero-proof">
+          <div><dt>ONE SESSION</dt><dd>Every step has a trail</dd></div>
+          <div><dt>ONE DEPLOYMENT</dt><dd>Your infrastructure</dd></div>
+        </dl>
+      </div>
+      <div class="hero-panel"><ControlSurface /></div>
+    </div>
+  </section>
+
+  <section class="run-story" id="live-run" data-reveal>
+    <div class="section-intro">
+      <p class="section-label">A 30-SECOND RUN</p>
+      <h2>See the work,<br />not just the answer.</h2>
+      <p>An operations request moves through the systems your team already uses. OMA preserves the evidence needed to understand, operate, and continue the work.</p>
+    </div>
+    <div class="story-steps">
+      <article><span>01</span><h3>Ask in Slack</h3><p>An operator requests a focused investigation in the channel where work already happens.</p></article>
+      <article><span>02</span><h3>Investigate with Open Atlas</h3><p>The Agent resolves business entities and runs only the MCP tools it is allowed to use.</p></article>
+      <article><span>03</span><h3>Inspect the evidence</h3><p>Queries, tool results, model work, and the final outcome remain connected in one Session.</p></article>
+      <article><span>04</span><h3>Continue with confidence</h3><p>If the process stops, restart the service, inspect the recovered Session, then continue the same work.</p></article>
+    </div>
+  </section>
+
+  <section class="evolution" data-reveal>
+    <div class="evolution-heading">
+      <div>
+        <p class="section-label">THE AGENT PLATFORM SHIFT</p>
+        <h2>From a tool loop<br />to a managed system.</h2>
+      </div>
+      <p>As agents move from demos into production, the model is only one part of the product. Sessions, harnesses, sandboxes, context, connections, and recovery become first-class infrastructure.</p>
+    </div>
+    <div class="evolution-track" aria-label="The evolution from application agents to the OMA Control Plane">
+      <article class="evolution-step">
+        <span class="evolution-number">01</span>
+        <p class="evolution-era">APPLICATION AGENTS</p>
+        <h3>Prompt + tool loop</h3>
+        <p>The application owns the loop, state, retries, and the boundary around every tool call.</p>
+      </article>
+      <div class="evolution-arrow" aria-hidden="true">→</div>
+      <article class="evolution-step featured">
+        <span class="evolution-number">02</span>
+        <p class="evolution-era">MANAGED AGENTS</p>
+        <h3>Durable runtime primitives</h3>
+        <p>Session, harness, and sandbox become explicit interfaces so long-running work can recover and evolve.</p>
+      </article>
+      <div class="evolution-arrow" aria-hidden="true">→</div>
+      <article class="evolution-step oma-step">
+        <span class="evolution-number">03</span>
+        <p class="evolution-era">OMA ON-PREMISE</p>
+        <h3>Control without surrender</h3>
+        <p>OMA brings the control-plane model to your infrastructure: isolated execution, harness-agnostic runs, MCP connections, and inspectable evidence.</p>
+      </article>
+    </div>
+    <div class="evolution-bridge">
+      <span>THE DESIGN QUESTION</span>
+      <strong>Who owns the run when the model, tool, or process changes?</strong>
+      <a class="text-link" href={withBase("/showcases/agent-operations/")}>See how OMA answers it <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <section class="recovery-band" data-reveal>
+    <div class="recovery-copy">
+      <p class="section-label">RECOVERY YOU CAN EXPLAIN</p>
+      <h2>The process stopped.<br />The Session did not disappear.</h2>
+      <p>When the OMA Control Plane restarts, OMA reconciles unfinished work into a consistent, inspectable Session. The operator decides when to continue.</p>
+      <a href={withBase("/showcases/agent-operations/")} class="text-link">Walk through the recovery story <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="recovery-sequence" aria-label="Session recovery sequence">
+      <div><b>01</b><span>Process stopped</span></div>
+      <i></i>
+      <div><b>02</b><span>Session recovered to idle</span></div>
+      <i></i>
+      <div><b>03</b><span>Operator continues</span></div>
+    </div>
+  </section>
+
+  <section class="showcase-index" data-reveal>
+    <div class="section-heading">
+      <div><p class="section-label">EXPLORE THE PLATFORM</p><h2>Two views of the same Agent.</h2></div>
+      <p>One shows the work the business receives. The other shows how a team operates that work over time.</p>
+    </div>
+    <div class="showcase-cards">
+      <a href={withBase("/showcases/slack-business-investigation/")} class="showcase-card investigation-card" data-lift>
+        <div><p>01 / BUSINESS INVESTIGATION</p><h3>From Slack question<br />to data-backed answer.</h3></div>
+        <span>Explore the run <b>→</b></span>
+      </a>
+      <a href={withBase("/showcases/agent-operations/")} class="showcase-card operations-card" data-lift>
+        <div><p>02 / AGENT OPERATIONS</p><h3>Recover, inspect,<br />and upgrade safely.</h3></div>
+        <span>Operate the Agent <b>→</b></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="ownership" data-reveal>
+    <div class="ownership-copy"><p class="section-label">YOUR INFRASTRUCTURE</p><h2>Keep control of the run.</h2><p>Deploy OMA alongside the systems your team already owns. Choose the model, harness, execution environment, data boundary, and access path.</p></div>
+    <div class="ownership-map" aria-label="OMA on-premise architecture">
+      <div class="map-node core"><small>CONTROL</small><strong>OMA<br />Control Plane</strong></div>
+      <div class="map-node top"><small>OPERATE</small><strong>Console<br />Slack</strong></div>
+      <div class="map-node left"><small>RUN</small><strong>Agent<br />Harness</strong></div>
+      <div class="map-node right"><small>CONNECT</small><strong>Vault<br />Open Atlas MCP</strong></div>
+      <div class="map-node bottom"><small>PERSIST</small><strong>Session<br />Event Log</strong></div>
+    </div>
+  </section>
+
+  <section class="references" data-reveal>
+    <div class="section-heading">
+      <div><p class="section-label">REFERENCE DESK</p><h2>Follow the ideas<br />that shaped this model.</h2></div>
+      <p>Three industry signals explain why the agent runtime is becoming a platform boundary. Start with the foundational managed-agent design, then see how the ecosystem is extending it.</p>
+    </div>
+    <div class="reference-grid">
+      <a class="reference-card reference-card-featured" href="https://www.anthropic.com/engineering/managed-agents" target="_blank" rel="noreferrer">
+        <div><span class="reference-badge">FOUNDATIONAL REFERENCE</span><p class="reference-source">ANTHROPIC · ENGINEERING</p><h3>Scaling Managed Agents: Decoupling the brain from the hands</h3><p class="reference-summary">The clearest articulation of the durable Session, Harness, and Sandbox boundary—and why separating the agent’s reasoning from its execution makes long-running work resilient.</p></div>
+        <span class="reference-link">Read the article <b>↗</b></span>
+      </a>
+      <a class="reference-card" href="https://openai.com/index/introducing-the-agents-api/" target="_blank" rel="noreferrer">
+        <div><p class="reference-source">OPENAI · PRODUCT</p><h3>Introducing the Agents API</h3><p class="reference-summary">A platform view of the harness and infrastructure needed to run agents reliably, with environment choice, evolving capabilities, tools, and multi-agent execution.</p></div>
+        <span class="reference-link">Read the article <b>↗</b></span>
+      </a>
+      <a class="reference-card" href="https://www.langchain.com/blog/why-managed-agents-are-the-next-big-thing-in-agent-building" target="_blank" rel="noreferrer">
+        <div><p class="reference-source">LANGCHAIN · IN THE LOOP</p><h3>Why managed agents are the next big thing in agent building</h3><p class="reference-summary">A useful evolution map: application loops become harnesses, then production infrastructure bundles runtime, UX, sandboxes, context, evaluation, memory, and auth.</p></div>
+        <span class="reference-link">Read the article <b>↗</b></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="quickstart-cta" data-reveal>
+    <p class="section-label">FIRST SUCCESS</p>
+    <h2>Run a tool-enabled Agent.<br />Then inspect its evidence.</h2>
+    <p>Start with a focused local task, open the same Session in Console, and follow every tool result that supports the answer.</p>
+    <a class="button-primary" href={withBase("/quickstart/")}>Start the 5-minute Quickstart <span aria-hidden="true">→</span></a>
+  </section>
+</Base>
+
+<style>
+  .showcase-hero { border-bottom: 1px solid var(--color-border); overflow: hidden; }
+  .hero-grid { display: grid; grid-template-columns: minmax(19rem, .88fr) minmax(32rem, 1.12fr); gap: clamp(2rem, 5vw, 5rem); max-width: 84rem; padding: clamp(4.5rem, 9vw, 8.5rem) 1.5rem; margin: 0 auto; align-items: center; }
+  .hero-kicker, .section-label { color: var(--color-fg-subtle); font: 600 .72rem/1.3 var(--font-mono); letter-spacing: .13em; margin: 0; }
+  .hero-kicker { display: flex; gap: .55rem; align-items: center; color: var(--color-fg-muted); }
+  .hero-kicker span { width: .55rem; height: .55rem; background: var(--color-brand); border-radius: 50%; }
+  h1, h2, h3, p { margin-top: 0; }
+  .hero-copy h1 { font: 600 clamp(3.15rem, 5.2vw, 5.5rem)/.94 var(--font-display); letter-spacing: -.06em; margin: 1.3rem 0 1.5rem; }
+  .hero-summary { color: var(--color-fg-muted); font-size: 1.1rem; line-height: 1.65; max-width: 31rem; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 2rem; }
+  .button-primary, .button-quiet { display: inline-flex; align-items: center; gap: .8rem; border-radius: .45rem; font: 600 .88rem var(--font-sans); padding: .9rem 1.15rem; text-decoration: none; transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease; }
+  .button-primary { background: var(--color-brand); color: var(--color-brand-fg); box-shadow: 0 .55rem 1.25rem rgba(255,107,80,.18); }
+  .button-primary:hover { text-decoration: none; background: var(--color-brand-hover); transform: translateY(-1px); }
+  .button-quiet { color: var(--color-fg); padding-left: .35rem; }
+  .button-quiet:hover { color: var(--color-brand-hover); text-decoration: none; }
+  .hero-proof { display: flex; gap: 2.2rem; margin: 3.2rem 0 0; }
+  .hero-proof div { display: grid; gap: .3rem; }
+  .hero-proof dt { color: var(--color-fg-subtle); font: 600 .64rem var(--font-mono); letter-spacing: .1em; }
+  .hero-proof dd { color: var(--color-fg-muted); font-size: .78rem; margin: 0; }
+  .hero-panel { min-width: 0; }
+  .run-story { display: grid; grid-template-columns: minmax(16rem, .8fr) minmax(30rem, 1.2fr); gap: clamp(2rem, 7vw, 8rem); max-width: 84rem; padding: clamp(5rem, 9vw, 8rem) 1.5rem; margin: 0 auto; }
+  .section-intro h2, .recovery-copy h2, .section-heading h2, .ownership-copy h2, .quickstart-cta h2 { font: 600 clamp(2.35rem, 4vw, 4rem)/.98 var(--font-display); letter-spacing: -.055em; margin: .85rem 0 1.1rem; }
+  .section-intro > p:last-child, .section-heading > p, .recovery-copy > p:not(.section-label), .ownership-copy > p:not(.section-label), .quickstart-cta > p:not(.section-label) { color: var(--color-fg-muted); font-size: 1rem; line-height: 1.65; }
+  .story-steps { border-top: 1px solid var(--color-border); }
+  .story-steps article { display: grid; grid-template-columns: 3rem minmax(0,1fr); column-gap: 1rem; border-bottom: 1px solid var(--color-border); padding: 1.3rem 0; }
+  .story-steps span { color: var(--color-brand-hover); font: 500 .72rem var(--font-mono); padding-top: .25rem; }
+  .story-steps h3 { font: 600 1.05rem var(--font-sans); margin-bottom: .4rem; }
+  .story-steps p { color: var(--color-fg-muted); grid-column: 2; font-size: .9rem; line-height: 1.5; margin-bottom: 0; }
+  .evolution { background: #f0ece6; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); padding: clamp(5rem, 9vw, 8rem) max(1.5rem, calc((100vw - 81rem) / 2)); }
+  .evolution-heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; max-width: 84rem; margin: 0 auto; }
+  .evolution-heading h2 { font: 600 clamp(2.35rem, 4vw, 4rem)/.98 var(--font-display); letter-spacing: -.055em; margin: .85rem 0 0; }
+  .evolution-heading > p { max-width: 30rem; color: var(--color-fg-muted); font-size: 1rem; line-height: 1.65; margin: 0 0 .3rem; }
+  .evolution-track { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.15fr) auto minmax(0, 1fr); align-items: stretch; gap: 1rem; max-width: 84rem; margin: 3.5rem auto 0; }
+  .evolution-step { display: flex; flex-direction: column; min-height: 17rem; border-top: 2px solid #b8b0a5; padding: 1rem 0; }
+  .evolution-step.featured { border-color: var(--color-brand); background: rgba(255,255,255,.5); padding: 1rem 1.15rem; }
+  .evolution-step.oma-step { border-color: #27323b; }
+  .evolution-number { color: var(--color-brand-hover); font: 500 .72rem var(--font-mono); }
+  .evolution-era { color: var(--color-fg-subtle); font: 600 .64rem var(--font-mono); letter-spacing: .1em; margin: 1.8rem 0 .8rem; }
+  .evolution-step h3 { font: 600 1.45rem/1.05 var(--font-display); letter-spacing: -.03em; margin: 0 0 .8rem; }
+  .evolution-step > p:last-child { color: var(--color-fg-muted); font-size: .9rem; line-height: 1.55; margin: 0; }
+  .evolution-arrow { align-self: center; color: #a59b8e; font: 1.6rem var(--font-sans); }
+  .evolution-bridge { display: flex; align-items: center; gap: 1.4rem; max-width: 84rem; margin: 2.5rem auto 0; padding-top: 1.2rem; border-top: 1px solid #d3ccc2; }
+  .evolution-bridge span { color: var(--color-fg-subtle); font: 600 .65rem var(--font-mono); letter-spacing: .1em; }
+  .evolution-bridge strong { font: 600 .95rem var(--font-sans); }
+  .evolution-bridge .text-link { margin-left: auto; color: #665d54; }
+  .recovery-band { background: #171b22; color: #eff1f3; display: grid; grid-template-columns: minmax(17rem, .9fr) minmax(28rem, 1.1fr); gap: clamp(2rem, 6vw, 7rem); padding: clamp(5rem, 9vw, 8rem) max(1.5rem, calc((100vw - 81rem) / 2)); }
+  .recovery-band .section-label { color: #8e9bad; }.recovery-copy > p:not(.section-label) { color: #b7c0cb; }.recovery-copy code { color: #ffd5cc; background: #312623; border: 1px solid #4a3732; border-radius: .3rem; padding: .1rem .3rem; font-size: .9em; }.text-link { color: #ffad9d; font-weight: 600; text-decoration: none; }.text-link:hover { color: #ffd1c7; text-decoration: none; }
+  .recovery-sequence { display: flex; align-items: center; justify-content: center; gap: .85rem; }.recovery-sequence div { display: grid; gap: .65rem; max-width: 9rem; }.recovery-sequence b { color: #ff856e; font: 500 .72rem var(--font-mono); }.recovery-sequence span { color: #eef1f4; font: 500 .9rem/1.35 var(--font-sans); }.recovery-sequence i { width: clamp(1.3rem, 4vw, 3rem); height: 1px; background: #576474; }
+  .showcase-index { max-width: 84rem; padding: clamp(5rem, 9vw, 8rem) 1.5rem; margin: 0 auto; }.section-heading { display: flex; justify-content: space-between; gap: 2rem; align-items: end; }.section-heading > p { max-width: 22rem; margin-bottom: .3rem; }.showcase-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 3rem; }.showcase-card { display: flex; flex-direction: column; justify-content: space-between; min-height: 23rem; border-radius: .8rem; padding: 1.6rem; text-decoration: none; }.showcase-card:hover { text-decoration: none; }.showcase-card p { color: inherit; font: 600 .68rem var(--font-mono); letter-spacing: .1em; opacity: .72; }.showcase-card h3 { font: 600 clamp(1.75rem, 3vw, 2.75rem)/1.05 var(--font-display); letter-spacing: -.045em; margin: 1.25rem 0; }.showcase-card > span { display: flex; justify-content: space-between; font: 600 .83rem var(--font-sans); }.showcase-card b { font-size: 1.2rem; font-weight: 400; }.investigation-card { color: #f1f1ee; background: #25313b; }.operations-card { color: #20201d; background: #e7ded5; }.operations-card p { color: #735c4e; }
+  .ownership { background: var(--color-bg-surface); display: grid; grid-template-columns: minmax(17rem, .8fr) minmax(28rem, 1.2fr); gap: clamp(2rem, 8vw, 8rem); align-items: center; padding: clamp(5rem, 9vw, 8rem) max(1.5rem, calc((100vw - 81rem) / 2)); }.ownership-map { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr 1fr; aspect-ratio: 1.28; max-height: 28rem; }.map-node { z-index: 1; align-self: center; justify-self: center; width: min(10rem, 86%); background: var(--color-bg); border: 1px solid var(--color-border-strong); border-radius: .5rem; box-shadow: 0 .7rem 1.4rem rgba(0,0,0,.05); padding: .8rem; }.map-node small { display: block; color: var(--color-fg-subtle); font: 600 .62rem var(--font-mono); letter-spacing: .09em; }.map-node strong { display: block; color: var(--color-fg); font-size: .85rem; line-height: 1.35; margin-top: .4rem; }.map-node.core { background: #20262e; border-color: #20262e; grid-area: 2 / 2; }.map-node.core small { color: #a7b2bf; }.map-node.core strong { color: #fff; font-size: 1rem; }.map-node.top { grid-area: 1 / 2; }.map-node.left { grid-area: 2 / 1; }.map-node.right { grid-area: 2 / 3; }.map-node.bottom { grid-area: 3 / 2; }.ownership-map::before, .ownership-map::after { content: ''; position: absolute; background: var(--color-border-strong); left: 16.7%; right: 16.7%; top: 50%; height: 1px; }.ownership-map::after { top: 16.7%; bottom: 16.7%; left: 50%; right: auto; width: 1px; height: auto; }
+  .references { max-width: 84rem; padding: clamp(5rem, 9vw, 8rem) 1.5rem; margin: 0 auto; }
+  .reference-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 1rem; margin-top: 3rem; }
+  .reference-card { display: flex; flex-direction: column; justify-content: space-between; min-height: 22rem; border: 1px solid var(--color-border); border-radius: .65rem; color: var(--color-fg); padding: 1.35rem; text-decoration: none; transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
+  .reference-card:hover { border-color: var(--color-border-strong); box-shadow: 0 .8rem 2rem rgba(25,29,34,.08); text-decoration: none; transform: translateY(-2px); }
+  .reference-card-featured { background: #20262e; border-color: #20262e; color: #f5f3ef; }
+  .reference-badge { display: inline-flex; border: 1px solid #ff856e; border-radius: 99px; color: #ffb2a4; font: 600 .62rem var(--font-mono); letter-spacing: .08em; padding: .35rem .5rem; }
+  .reference-source { color: var(--color-fg-subtle); font: 600 .64rem var(--font-mono); letter-spacing: .1em; margin: 1.4rem 0 .9rem; }
+  .reference-card-featured .reference-source { color: #9ca9b6; }
+  .reference-card h3 { font: 600 clamp(1.35rem, 2vw, 1.9rem)/1.08 var(--font-display); letter-spacing: -.035em; margin: 0; }
+  .reference-summary { color: var(--color-fg-muted); font-size: .88rem; line-height: 1.55; margin: 1rem 0 0; }
+  .reference-card-featured .reference-summary { color: #bcc5ce; }
+  .reference-link { display: flex; justify-content: space-between; color: var(--color-fg); font: 600 .78rem var(--font-sans); margin-top: 2rem; }
+  .reference-card-featured .reference-link { color: #ffb2a4; }
+  .reference-link b { font-size: 1.05rem; font-weight: 400; }
+  .quickstart-cta { max-width: 52rem; padding: clamp(6rem, 10vw, 10rem) 1.5rem; margin: 0 auto; text-align: center; }.quickstart-cta > p:not(.section-label) { max-width: 38rem; margin: 0 auto 1.75rem; }.quickstart-cta .button-primary { margin-top: .5rem; }
+  @media (max-width: 860px) { .hero-grid, .run-story, .recovery-band, .ownership { grid-template-columns: 1fr; }.hero-grid { padding-top: 4rem; }.hero-copy { max-width: 38rem; }.hero-panel { max-width: 44rem; }.section-heading, .evolution-heading { display: block; }.section-heading > p, .evolution-heading > p { max-width: 35rem; margin-top: 1.5rem; }.recovery-sequence { justify-content: flex-start; }.ownership-map { max-width: 38rem; width: 100%; }.showcase-cards, .reference-grid { grid-template-columns: 1fr; }.showcase-card { min-height: 18rem; }.evolution-track { grid-template-columns: 1fr; gap: .8rem; }.evolution-step { min-height: 0; }.evolution-arrow { transform: rotate(90deg); justify-self: start; margin-left: 1rem; }.evolution-bridge { align-items: flex-start; flex-direction: column; gap: .7rem; }.evolution-bridge .text-link { margin-left: 0; } }
+  @media (max-width: 540px) { .hero-grid, .run-story, .showcase-index, .quickstart-cta { padding-left: 1rem; padding-right: 1rem; }.hero-copy h1 { font-size: clamp(2.85rem, 15vw, 4.25rem); }.hero-proof { gap: 1.1rem; }.recovery-band, .ownership { padding-left: 1rem; padding-right: 1rem; }.recovery-sequence { gap: .45rem; }.recovery-sequence div { max-width: 6.2rem; }.recovery-sequence span { font-size: .77rem; }.recovery-sequence i { width: .8rem; }.ownership-map { aspect-ratio: 1; }.map-node { padding: .55rem; }.map-node strong { font-size: .72rem; }.map-node.core strong { font-size: .82rem; } }
+</style>

@@ -1,0 +1,15 @@
+{
+  "language": "en-US",
+  "voice": "Jackson - Narration",
+  "source": "output/oma-architecture-english-narration-source.mp3",
+  "script": "One request reveals how Open Managed Agents works. A user message reaches the Session API, where it is saved before execution begins. The Session Execution Worker claims the input and runs the configured Harness. The Harness uses session history to call the model and decide the next action. When a tool is needed, a connected sandbox worker carries the command into an isolated sandbox and returns the result. Durable events are written before they are published; live model deltas stream separately. From input to execution to insight, the Agent turn stays observable.",
+  "cues": [
+    { "chapter": "overview", "text": "One request reveals how Open Managed Agents works.", "sourceStart": 0, "sourceEnd": 3.03, "timelineStart": 0.9 },
+    { "chapter": "input", "text": "A user message reaches the Session API, where it is saved before execution begins.", "sourceStart": 3.1, "sourceEnd": 8.4, "timelineStart": 6.1 },
+    { "chapter": "input", "text": "The Session Execution Worker claims the input and runs the configured Harness.", "sourceStart": 8.7, "sourceEnd": 13.2, "timelineStart": 11.65 },
+    { "chapter": "reason", "text": "The Harness uses session history to call the model and decide the next action.", "sourceStart": 13.25, "sourceEnd": 17.2, "timelineStart": 16.15 },
+    { "chapter": "tools", "text": "When a tool is needed, a connected sandbox worker carries the command into an isolated sandbox and returns the result.", "sourceStart": 17.5, "sourceEnd": 24.16, "timelineStart": 24.15 },
+    { "chapter": "events", "text": "Durable events are written before they are published; live model deltas stream separately.", "sourceStart": 24.36, "sourceEnd": 29.78, "timelineStart": 34.5 },
+    { "chapter": "close", "text": "From input to execution to insight, the Agent turn stays observable.", "sourceStart": 29.98, "sourceEnd": 34.795, "timelineStart": 39.98 }
+  ]
+}

@@ -1,0 +1,1 @@
+ALTER TABLE "environment_work_items" ADD COLUMN "lease_epoch" bigint DEFAULT 0 NOT NULL;

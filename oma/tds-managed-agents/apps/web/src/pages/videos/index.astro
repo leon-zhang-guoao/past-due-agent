@@ -1,0 +1,42 @@
+---
+import Base from "../../layouts/Base.astro";
+
+const films = [
+  { runtime: "75 SECONDS", title: "The process stopped. The Session did not disappear.", description: "Follow a real interruption, restart, recovery to idle, and explicit continuation of the same Session.", href: "/showcases/agent-operations/", tone: "dark" },
+  { runtime: "90 SECONDS", title: "From Slack question to data-backed answer.", description: "See a business request move through an OMA Session and Open Atlas MCP evidence before it returns to Slack.", href: "/showcases/slack-business-investigation/", tone: "slate" },
+  { runtime: "60 SECONDS", title: "Operate the next Agent version safely.", description: "Compare the configuration snapshots used by existing and new Sessions after an Agent update.", href: "/showcases/agent-operations/", tone: "sand" },
+];
+const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<Base title="OMA Demonstrations" description="Evidence-led OMA demonstrations about durable Sessions, Open Atlas MCP, and on-premise Agent operations." canonical="/videos/">
+  <section class="film-hero"><p>OMA DEMONSTRATIONS</p><h1>See the work<br />behind the result.</h1><span>Short, evidence-led demonstrations of the work an Agent does and the way a team operates it.</span></section>
+  <section class="featured-film">
+    <div class="featured-copy"><p>OMA INTRODUCTION</p><h2>See the platform<br />in one continuous run.</h2><span>Watch the complete introduction to OMA, from the first request to the evidence and operating model behind the result.</span></div>
+    <div class="video-frame">
+      <video controls preload="metadata" poster={`${BASE_PATH}/videos/oma-introduction-poster.svg`} aria-label="OMA platform introduction">
+        <source src={`${BASE_PATH}/videos/oma-introduction.mp4`} type="video/mp4" />
+        Your browser does not support the video element.
+      </video>
+      <p class="video-caption">OMA platform introduction · MP4 · served by the Control Plane</p>
+    </div>
+  </section>
+  <section class="featured-film atlas-film" id="open-atlas-introduction">
+    <div class="featured-copy"><p>OPEN ATLAS INTRODUCTION</p><h2>Give the Agent<br />a business-shaped view.</h2><span>See how Open Atlas turns operational data into a model an Agent can resolve, query, and explain.</span></div>
+    <div class="video-frame">
+      <video controls preload="metadata" poster={`${BASE_PATH}/videos/open-atlas-intro-poster.svg`} aria-label="Open Atlas introduction">
+        <source src={`${BASE_PATH}/videos/open-atlas-intro.mp4`} type="video/mp4" />
+        Your browser does not support the video element.
+      </video>
+      <p class="video-caption">Open Atlas introduction · MP4 · served by the Control Plane</p>
+    </div>
+  </section>
+  <main class="film-grid">
+    {films.map((film, index) => <a href={`${BASE_PATH}${film.href}`} class:list={["film-card", film.tone]} data-lift><div class="film-number"><span>FILM 0{index + 1}</span><b>{film.runtime}</b></div><div><h2>{film.title}</h2><p>{film.description}</p></div><footer><span>Open the story</span><i>→</i></footer></a>)}
+  </main>
+  <section class="film-note"><p>Each film will be built from the same recorded run and event evidence used in the Showcase. The first film is the production priority because it proves the recovery story in under 75 seconds.</p></section>
+</Base>
+
+<style>
+  .film-hero { background: #1b2027; color: #eff1f3; padding: clamp(5rem,10vw,10rem) max(1.5rem,calc((100vw - 78rem)/2)); }.film-hero p { color: #9eabb9; font: 600 .7rem var(--font-mono); letter-spacing: .13em; }.film-hero h1 { font: 600 clamp(3rem,6vw,6.1rem)/.92 var(--font-display); letter-spacing: -.065em; margin: 1.2rem 0 1.4rem; }.film-hero span { color: #b4bec9; display: block; line-height: 1.65; max-width: 36rem; }.featured-film { align-items: center; display: grid; grid-template-columns: .72fr 1.28fr; gap: clamp(2rem,7vw,8rem); max-width: 78rem; margin: 0 auto; padding: clamp(4rem,8vw,7rem) 1.5rem; }.atlas-film { border-top: 1px solid var(--color-border); }.featured-copy p { color: var(--color-fg-subtle); font: 600 .7rem var(--font-mono); letter-spacing: .13em; }.featured-copy h2 { font: 600 clamp(2.4rem,4vw,4.2rem)/.95 var(--font-display); letter-spacing: -.055em; margin: 1rem 0; }.featured-copy span { color: var(--color-fg-muted); display: block; line-height: 1.65; max-width: 25rem; }.video-frame { background: #11161c; box-shadow: 0 1.5rem 3rem rgba(18,24,30,.16); padding: .45rem; }.video-frame video { background: #11161c; display: block; width: 100%; }.video-caption { color: #9ba9b9; font: .68rem var(--font-mono); margin: .65rem .45rem .35rem; }.film-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; max-width: 78rem; margin: 0 auto; padding: 4rem 1.5rem 6rem; }.film-card { color: #f0f1ef; display: flex; flex-direction: column; justify-content: space-between; min-height: 25rem; padding: 1.4rem; text-decoration: none; }.film-card:hover { text-decoration: none; }.film-card.dark { background: #20262e; }.film-card.slate { background: #33434d; }.film-card.sand { background: #e9ded5; color: #201e1c; }.film-number { display: flex; justify-content: space-between; font: 600 .67rem var(--font-mono); letter-spacing: .09em; opacity: .75; }.film-card h2 { font: 600 2rem/1.04 var(--font-display); letter-spacing: -.04em; margin: 0 0 1rem; }.film-card p { color: inherit; font-size: .88rem; line-height: 1.55; opacity: .78; }.film-card footer { align-items: center; display: flex; font: 600 .8rem var(--font-sans); justify-content: space-between; }.film-card footer i { color: #ff927d; font-size: 1.35rem; font-style: normal; }.film-note { border-top: 1px solid var(--color-border); color: var(--color-fg-muted); font-size: .93rem; line-height: 1.65; margin: 0 auto; max-width: 78rem; padding: 2rem 1.5rem 6rem; }.film-note p { max-width: 43rem; margin: 0; } @media(max-width:800px){.featured-film{grid-template-columns:1fr}.film-grid{grid-template-columns:1fr}.film-card{min-height:17rem}.film-hero{padding-left:1rem;padding-right:1rem}}
+</style>

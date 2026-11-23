@@ -1,0 +1,17 @@
+{
+  "name": "@open-managed-agents/presentation-adapter-tanstack-table-react",
+  "version": "0.1.0",
+  "type": "module",
+  "files": ["src"],
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "peerDependencies": {
+    "@open-managed-agents/presentation-adapter-tanstack-table": "workspace:^",
+    "@tanstack/react-table": "^8.0.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@open-managed-agents/presentation-adapter-echarts-react",
+  "version": "0.1.0",
+  "type": "module",
+  "files": ["src"],
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "peerDependencies": {
+    "@open-managed-agents/presentation-adapter-echarts": "workspace:^",
+    "echarts": "^6.0.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0"
+  }
+}

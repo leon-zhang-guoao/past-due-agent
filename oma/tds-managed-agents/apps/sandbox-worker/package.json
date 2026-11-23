@@ -1,0 +1,27 @@
+{
+  "name": "@open-managed-agents/sandbox-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "oma-sandbox-worker": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "start:env": "bash scripts/start-worker.sh",
+    "build:standalone": "node scripts/build-standalone.mjs",
+    "package:standalone": "bash scripts/package-standalone.sh",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run src"
+  },
+  "dependencies": {
+    "@alibaba-group/opensandbox": "0.1.11",
+    "@nvidia/openshell-sdk": "0.0.111",
+    "@open-managed-agents/execution-plane": "workspace:*",
+    "@open-managed-agents/sandbox": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "~0.27.0",
+    "tsx": "^4.19.0"
+  }
+}

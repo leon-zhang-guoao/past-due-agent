@@ -1,0 +1,155 @@
+---
+const runSteps = [
+  { id: "request", time: "09:41:02", label: "Slack request received", detail: "Find orders at risk this week", tone: "active" },
+  { id: "session", time: "09:41:03", label: "Session created", detail: "sess_ops_7e9a · agent_ops_v1", tone: "ready" },
+  { id: "entities", time: "09:41:05", label: "Open Atlas: resolve entities", detail: "orders · inventory allocation · carrier capacity", tone: "ready" },
+  { id: "query", time: "09:41:07", label: "Open Atlas: execute query", detail: "3 findings · 18 records checked", tone: "ready" },
+  { id: "result", time: "09:41:11", label: "Slack reply delivered", detail: "3 orders need attention", tone: "success" },
+];
+---
+
+<section class="control-surface" aria-labelledby="surface-title" data-control-surface>
+  <header class="surface-header">
+    <div>
+      <p class="surface-eyebrow">OMA CONTROL SURFACE</p>
+      <h2 id="surface-title">Order-risk investigation</h2>
+    </div>
+    <span class="surface-status" data-run-status><i></i> Recorded run</span>
+  </header>
+
+  <div class="surface-body">
+    <aside class="surface-outcome">
+      <p class="panel-label">OUTCOME</p>
+      <div class="outcome-count">3 <span>orders need attention</span></div>
+      <ul>
+        <li><span>A</span><div><strong>Inventory allocation incomplete</strong><small>Priority: high</small></div></li>
+        <li><span>B</span><div><strong>Requested ship date at risk</strong><small>Priority: high</small></div></li>
+        <li><span>C</span><div><strong>Carrier capacity unconfirmed</strong><small>Priority: review</small></div></li>
+      </ul>
+      <p class="evidence-count"><b>3</b> Open Atlas queries <b>·</b> 18 records checked</p>
+    </aside>
+
+    <div class="surface-run" aria-label="Run timeline">
+      <div class="run-topline">
+        <p class="panel-label">RUN</p>
+        <span data-run-detail>Ready to inspect</span>
+      </div>
+      <ol>
+        {runSteps.map((step, index) => (
+          <li class:list={["run-step", `tone-${step.tone}`, index === 0 && "is-current"]} data-step={index}>
+            <time>{step.time}</time>
+            <span class="step-node" aria-hidden="true"></span>
+            <div><strong>{step.label}</strong><small>{step.detail}</small></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+
+  <footer class="surface-footer">
+    <div class="run-controls" role="group" aria-label="Recorded run controls">
+      <button type="button" data-action="start">Start</button>
+      <button type="button" data-action="interrupt">Stop Control Plane</button>
+      <button type="button" data-action="restart">Restart</button>
+      <button type="button" data-action="continue">Continue</button>
+    </div>
+    <p data-run-explanation>Follow the investigation from Slack request to evidence-backed outcome.</p>
+  </footer>
+</section>
+
+<script is:inline>
+  for (const surface of document.querySelectorAll('[data-control-surface]')) {
+    const steps = [...surface.querySelectorAll('[data-step]')];
+    const detail = surface.querySelector('[data-run-detail]');
+    const explanation = surface.querySelector('[data-run-explanation]');
+    const status = surface.querySelector('[data-run-status]');
+    const controls = surface.querySelector('.run-controls');
+    let phase = 'ready';
+
+    const show = (count, current) => {
+      steps.forEach((step, index) => {
+        step.classList.toggle('is-visible', index <= count);
+        step.classList.toggle('is-current', index === current);
+        step.classList.toggle('is-interrupted', phase === 'interrupted' && index === 3);
+      });
+    };
+
+    const setState = (next) => {
+      phase = next;
+      if (next === 'start') {
+        show(3, 3); detail.textContent = 'Open Atlas query running';
+        status.innerHTML = '<i></i> Running';
+        explanation.textContent = 'The Agent has resolved entities and is checking the order-risk evidence.';
+      } else if (next === 'interrupted') {
+        show(3, 3); detail.textContent = 'Turn interrupted';
+        status.innerHTML = '<i></i> Control Plane stopped';
+        explanation.textContent = 'The recorded run ends mid-turn. The committed Session history remains available.';
+      } else if (next === 'restart') {
+        show(3, 3); detail.textContent = 'Session recovered to idle';
+        status.innerHTML = '<i></i> Recovered';
+        explanation.textContent = 'After restart, the Control Plane reconciles the interrupted turn. Continue sends the next message in the same Session.';
+      } else if (next === 'continue') {
+        show(4, 4); detail.textContent = 'Outcome delivered';
+        status.innerHTML = '<i></i> Completed';
+        explanation.textContent = 'The Agent continued from the durable history and delivered the evidence-backed Slack reply.';
+      } else {
+        show(0, 0); detail.textContent = 'Ready to inspect';
+        status.innerHTML = '<i></i> Recorded run';
+        explanation.textContent = 'Follow the investigation from Slack request to evidence-backed outcome.';
+      }
+      controls.querySelectorAll('button').forEach((button) => {
+        button.classList.toggle('is-selected', button.dataset.action === next || (next === 'ready' && button.dataset.action === 'start'));
+      });
+    };
+
+    controls.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      const action = button.dataset.action;
+      if (action === 'start') setState('start');
+      if (action === 'interrupt') setState('interrupted');
+      if (action === 'restart') setState('restart');
+      if (action === 'continue') setState('continue');
+    });
+    setState('ready');
+  }
+</script>
+
+<style>
+  .control-surface { color: #edf0f2; background: #171b22; border: 1px solid #36404c; border-radius: 1.25rem; overflow: hidden; box-shadow: 0 2rem 5rem rgba(11, 16, 22, .24); }
+  .surface-header { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; padding: 1.5rem 1.5rem 1.25rem; border-bottom: 1px solid #303945; }
+  .surface-header h2 { font: 600 1.35rem/1.2 var(--font-sans); letter-spacing: -.025em; margin: .35rem 0 0; }
+  .surface-eyebrow, .panel-label { color: #94a0b0; font: 600 .7rem/1.2 var(--font-mono); letter-spacing: .12em; margin: 0; }
+  .surface-status { display: inline-flex; gap: .45rem; align-items: center; flex: none; color: #bdc7d3; font: 500 .75rem var(--font-mono); }
+  .surface-status i { display: block; width: .48rem; height: .48rem; border-radius: 50%; background: #ecaf51; box-shadow: 0 0 0 .2rem rgba(236,175,81,.12); }
+  .surface-body { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+  .surface-outcome { padding: 1.5rem; background: #1d222b; border-right: 1px solid #303945; }
+  .outcome-count { margin: 1.1rem 0 1.25rem; font: 600 3rem/.9 var(--font-display); letter-spacing: -.05em; }
+  .outcome-count span { display: inline-block; max-width: 8rem; color: #c7ced6; font: 500 .85rem/1.3 var(--font-sans); letter-spacing: 0; }
+  .surface-outcome ul { list-style: none; display: grid; gap: .7rem; margin: 0; padding: 0; }
+  .surface-outcome li { display: flex; gap: .65rem; align-items: flex-start; }
+  .surface-outcome li > span { display: grid; place-items: center; width: 1.45rem; height: 1.45rem; flex: none; border-radius: .35rem; background: #303947; color: #ff927f; font: 600 .72rem var(--font-mono); }
+  .surface-outcome strong, .surface-run strong { display: block; color: #eff2f4; font-size: .78rem; line-height: 1.25; }
+  .surface-outcome small, .surface-run small { display: block; color: #95a0ae; margin-top: .18rem; font-size: .71rem; line-height: 1.25; }
+  .evidence-count { color: #aeb8c4; border-top: 1px solid #303945; font: .7rem/1.5 var(--font-mono); margin: 1.25rem 0 0; padding-top: .9rem; }
+  .evidence-count b { color: #f4d39d; font-weight: 500; }
+  .surface-run { min-width: 0; padding: 1.5rem; }
+  .run-topline { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+  .run-topline span { color: #aeb8c4; font: .68rem var(--font-mono); text-align: right; }
+  .surface-run ol { list-style: none; margin: 1.1rem 0 0; padding: 0; }
+  .run-step { display: grid; grid-template-columns: 3.7rem 1rem minmax(0,1fr); column-gap: .65rem; min-height: 3.2rem; opacity: .3; transition: opacity .2s ease; }
+  .run-step.is-visible { opacity: 1; }
+  .run-step time { color: #738091; font: .66rem var(--font-mono); padding-top: .12rem; }
+  .step-node { position: relative; width: .7rem; height: .7rem; border: 1px solid #667386; border-radius: 50%; margin-top: .14rem; }
+  .step-node::after { content: ''; position: absolute; top: .72rem; left: 50%; width: 1px; height: 2.55rem; background: #3b4654; }
+  .run-step:last-child .step-node::after { display: none; }
+  .run-step.is-current .step-node { background: #ff765d; border-color: #ff9b89; box-shadow: 0 0 0 .25rem rgba(255,118,93,.13); }
+  .run-step.is-interrupted .step-node { background: #c96a64; border-color: #f2a09a; }
+  .run-step.tone-success .step-node { border-color: #63b99a; }
+  .surface-footer { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: 1rem 1.5rem; border-top: 1px solid #303945; background: #15191f; }
+  .run-controls { display: flex; gap: .25rem; flex-wrap: wrap; }
+  .run-controls button { border: 1px solid transparent; border-radius: .35rem; color: #9eabba; background: transparent; cursor: pointer; font: 500 .67rem var(--font-mono); padding: .45rem .55rem; }
+  .run-controls button:hover, .run-controls button.is-selected { color: #fff0ec; border-color: #5b403c; background: #352622; }
+  .surface-footer p { color: #9ea9b7; font-size: .72rem; line-height: 1.35; margin: 0; max-width: 18rem; text-align: right; }
+  @media (max-width: 640px) { .surface-header, .surface-footer { padding-left: 1rem; padding-right: 1rem; } .surface-body { grid-template-columns: 1fr; } .surface-outcome { border-right: 0; border-bottom: 1px solid #303945; padding: 1.25rem 1rem; } .surface-run { padding: 1.25rem 1rem; } .surface-footer { align-items: flex-start; flex-direction: column; } .surface-footer p { text-align: left; } .run-step { grid-template-columns: 3.25rem 1rem minmax(0, 1fr); } }
+</style>

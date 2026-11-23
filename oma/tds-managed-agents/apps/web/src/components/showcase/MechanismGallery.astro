@@ -1,0 +1,97 @@
+---
+import Base from "../../layouts/Base.astro";
+
+interface Props { lang: "en" | "zh" }
+const { lang } = Astro.props;
+const isChinese = lang === "zh";
+const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, "");
+const withBase = (path: string) => `${BASE_PATH}${path}`;
+const pagePath = "/showcases/mechanisms/";
+const items = isChinese ? [
+  { id: "session-recorder", eyebrow: "01 / 持久化会话", title: "会话记录机", description: "看事件如何先写入记录，运行中断后又如何从保存的历史继续。", action: "事件卡入带 · 故障停机 · 读取历史" },
+  { id: "vault-proxy", eyebrow: "02 / 凭据边界", title: "凭据转接台", description: "跟随一次请求经过出站代理，观察认证信息在哪里加入。", action: "请求过闸 · 代理压印 · 响应返回" },
+  { id: "harness-bench", eyebrow: "03 / 可更换策略", title: "Harness 工作台", description: "选择研究或编码机芯，理解平台设施与执行策略如何配合。", action: "机芯装入 · 新建会话 · 调用工具" },
+  { id: "version-press", eyebrow: "04 / 版本与快照", title: "Agent 版本冲压机", description: "沿两条生产线观察 Agent v2 发布后，旧会话保留 v1，新会话领取 v2。", action: "旧卡出站 · 发布 v2 · 新卡压印" },
+  { id: "sandbox-lab", eyebrow: "05 / 按需执行", title: "沙箱隔离实验舱", description: "工具请求启动实验舱；分清 Agent 工具许可与 Environment 执行资源。", action: "工具请求 · 隔离舱闭合 · 返回结果" },
+] : [
+  { id: "session-recorder", eyebrow: "01 / DURABLE SESSIONS", title: "Session Recorder", description: "See events enter the record, survive an interrupted run, and become the history for a new run.", action: "Record events · Interrupt · Read history" },
+  { id: "vault-proxy", eyebrow: "02 / CREDENTIAL BOUNDARY", title: "Credential Relay", description: "Follow a request through the outbound proxy and see where authentication is added.", action: "Send request · Match and stamp · Return response" },
+  { id: "harness-bench", eyebrow: "03 / PLUGGABLE STRATEGY", title: "Harness Workbench", description: "Install a Research or Coding Harness to see how execution strategy uses shared platform facilities.", action: "Install module · Create Session · Use tool" },
+  { id: "version-press", eyebrow: "04 / VERSIONED SNAPSHOTS", title: "Agent Version Press", description: "Watch an old Session retain v1 while Sessions created after publication receive v2.", action: "Old ticket exits · Publish v2 · Stamp new ticket" },
+  { id: "sandbox-lab", eyebrow: "05 / ON-DEMAND EXECUTION", title: "Sandbox Laboratory", description: "A tool request prepares the enclosure; Agent tool permissions remain distinct from Environment resources.", action: "Tool call · Seal enclosure · Return result" },
+];
+const copy = isChinese ? {
+  title: "看得见的 OMA 核心机制",
+  description: "用五台可交互的实体装置，理解 OMA 的会话、凭据、Harness、版本快照和沙箱执行。",
+  label: "OMA / 核心机制",
+  headline: "把平台机制\n变成看得见的动作。",
+  intro: "完整场景展示 OMA 能完成什么。这组五台装置把关键的内部机制拆开：每一步都有明显的物理动作，以及它在 OMA 中的含义。",
+  language: "语言",
+  primary: "中文",
+  secondary: "English",
+  instruction: "点击装置进入完整交互页。点图中的零件查看作用；用阶段按钮、方向键或进度条控制演示。",
+  open: "打开交互装置",
+  nextLabel: "回到完整场景",
+  nextTitle: "从机制回到真实工作流程。",
+  nextLink: "浏览全部 Showcases",
+  note: "这些装置是解释系统行为的概念模型，并非 Console 界面录屏。",
+} : {
+  title: "OMA Core Mechanisms, Made Visible",
+  description: "Explore Sessions, Vault credentials, Harnesses, version snapshots, and sandbox execution through five interactive physical models.",
+  label: "OMA / CORE MECHANISMS",
+  headline: "See the mechanisms\nbehind the platform.",
+  intro: "The complete scenarios show what OMA can do. These five interactive machines isolate how the platform works: each visible action is paired with the behavior it represents.",
+  language: "Language",
+  primary: "English",
+  secondary: "中文",
+  instruction: "Open a machine for the full interactive view. Select a part to read its role; use step buttons, arrow keys, or the timeline to control the tour.",
+  open: "Open interactive model",
+  nextLabel: "BACK TO COMPLETE SCENARIOS",
+  nextTitle: "Now see the mechanisms at work.",
+  nextLink: "Explore all Showcases",
+  note: "These machines are conceptual models of system behavior, not recordings of the Console UI.",
+};
+const canonical = isChinese ? `${pagePath}zh/` : pagePath;
+const alternate = isChinese ? pagePath : `${pagePath}zh/`;
+---
+
+<Base title={copy.title} description={copy.description} canonical={canonical} lang={isChinese ? "zh-CN" : "en"}>
+  <section class="mechanism-hero">
+    <div class="hero-inner">
+      <div class="hero-top"><p>{copy.label}</p><nav aria-label={copy.language}><span>{copy.language}</span><a href={withBase(canonical)} aria-current="page">{copy.primary}</a><a href={withBase(alternate)}>{copy.secondary}</a></nav></div>
+      <h1>{copy.headline.split("\n")[0]}<br />{copy.headline.split("\n")[1]}</h1>
+      <p class="hero-intro">{copy.intro}</p>
+    </div>
+  </section>
+  <section class="mechanism-main">
+    <p class="instruction">{copy.instruction}</p>
+    <div class="mechanism-grid">
+      {items.map((item) => (
+        <article class="mechanism-card">
+          <a href={withBase(`/mechanisms/${lang}/${item.id}.html`)} aria-label={`${copy.open}: ${item.title}`}>
+            <div class="preview" aria-hidden="true"><iframe title={item.title} src={withBase(`/mechanisms/${lang}/${item.id}.html?preview=1`)} loading="lazy" tabindex="-1"></iframe></div>
+            <div class="card-copy"><span class="eyebrow">{item.eyebrow}</span><h2>{item.title}</h2><p>{item.description}</p><small>{item.action}</small><strong>{copy.open} <span aria-hidden="true">→</span></strong></div>
+          </a>
+        </article>
+      ))}
+    </div>
+    <p class="concept-note">{copy.note}</p>
+  </section>
+  <section class="mechanism-next"><div><p>{copy.nextLabel}</p><h2>{copy.nextTitle}</h2><a href={withBase("/showcases/")}>{copy.nextLink} <span aria-hidden="true">→</span></a></div></section>
+</Base>
+
+<style>
+  .mechanism-hero{background:#24313b;color:#f2f4f2;padding:clamp(4rem,8vw,8rem) 1.5rem clamp(4rem,7vw,7rem)}
+  .hero-inner,.mechanism-main,.mechanism-next>div{max-width:78rem;margin:0 auto}
+  .hero-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+  .hero-top p,.mechanism-next p{font:600 .72rem var(--font-mono);letter-spacing:.13em;color:#abb9c3;margin:0}
+  .hero-top nav{display:flex;align-items:center;gap:.35rem;font-size:.8rem}.hero-top nav span{color:#b3c1c9;margin-right:.6rem}.hero-top nav a{color:#d1dbdf;padding:.45rem .8rem;border:1px solid #687882;border-radius:.35rem;text-decoration:none}.hero-top nav a[aria-current="page"]{background:#f1f4f2;color:#24313b;border-color:#f1f4f2}
+  h1{font:600 clamp(2.8rem,6vw,5.8rem)/.98 var(--font-display);letter-spacing:-.06em;margin:2.5rem 0 1.5rem}
+  .hero-intro{font-size:clamp(1rem,1.5vw,1.16rem);line-height:1.65;color:#c9d3d9;max-width:43rem;margin:0}
+  .mechanism-main{padding:clamp(3rem,6vw,5rem) 1.5rem}.instruction{color:var(--color-fg-muted);max-width:45rem;line-height:1.65;margin:0 0 2rem}
+  .mechanism-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.mechanism-card{border:1px solid var(--color-border-strong);border-radius:.8rem;overflow:hidden;background:#fff}.mechanism-card>a{display:flex;flex-direction:column;color:var(--color-fg);height:100%;text-decoration:none}.mechanism-card:hover{border-color:#559094;box-shadow:0 16px 32px #253f4015}.mechanism-card:focus-within{outline:3px solid #4f999d;outline-offset:3px}
+  .preview{height:clamp(200px,23vw,290px);overflow:hidden;background:#f6f7f4;border-bottom:1px solid var(--color-border)}.preview iframe{display:block;width:100%;height:100%;border:0;pointer-events:none}
+  .card-copy{display:flex;flex-direction:column;flex:1;padding:1.25rem}.eyebrow{font:700 .66rem var(--font-mono);letter-spacing:.1em;color:#37777c}.card-copy h2{font:600 clamp(1.6rem,2.1vw,2rem)/1.1 var(--font-display);letter-spacing:-.035em;margin:.85rem 0 .55rem}.card-copy p{color:var(--color-fg-muted);font-size:.9rem;line-height:1.55;margin:0}.card-copy small{display:block;margin-top:1.2rem;color:#46787a;font-size:.72rem;line-height:1.4}.card-copy strong{border-top:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:auto;padding-top:1.2rem;font-size:.8rem}.card-copy strong span{font-size:1.25rem;color:var(--color-brand-hover)}
+  .concept-note{font-size:.78rem;line-height:1.5;color:var(--color-fg-subtle);margin:1.5rem 0 0}.mechanism-next{background:#e9dfd7;padding:clamp(4rem,7vw,7rem) 1.5rem}.mechanism-next p{color:#806e63}.mechanism-next h2{font:600 clamp(2.3rem,4vw,4rem)/1 var(--font-display);letter-spacing:-.05em;margin:1rem 0 1.7rem}.mechanism-next a{color:var(--color-fg);font-weight:700;text-decoration:none}.mechanism-next a span{color:var(--color-brand-hover);margin-left:.3rem}
+  @media(max-width:900px){.mechanism-grid{grid-template-columns:1fr 1fr}}@media(max-width:650px){.mechanism-hero,.mechanism-main,.mechanism-next{padding-left:1rem;padding-right:1rem}.mechanism-grid{grid-template-columns:1fr}.preview{height:260px}.card-copy{min-height:230px}.hero-top nav span{display:none}}
+</style>

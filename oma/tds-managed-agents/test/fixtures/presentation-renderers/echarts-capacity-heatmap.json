@@ -1,0 +1,12 @@
+{
+  "report": { "title": "Fulfillment center capacity heatmap", "week": "2026-W38", "unit": "utilization percent" },
+  "centers": ["Dallas", "Los Angeles", "Toronto", "Monterrey"],
+  "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+  "utilization": [
+    { "center": "Dallas", "day": "Mon", "pct": 78 }, { "center": "Dallas", "day": "Tue", "pct": 84 }, { "center": "Dallas", "day": "Wed", "pct": 91 }, { "center": "Dallas", "day": "Thu", "pct": 94 }, { "center": "Dallas", "day": "Fri", "pct": 88 }, { "center": "Dallas", "day": "Sat", "pct": 67 }, { "center": "Dallas", "day": "Sun", "pct": 59 },
+    { "center": "Los Angeles", "day": "Mon", "pct": 73 }, { "center": "Los Angeles", "day": "Tue", "pct": 76 }, { "center": "Los Angeles", "day": "Wed", "pct": 82 }, { "center": "Los Angeles", "day": "Thu", "pct": 86 }, { "center": "Los Angeles", "day": "Fri", "pct": 89 }, { "center": "Los Angeles", "day": "Sat", "pct": 71 }, { "center": "Los Angeles", "day": "Sun", "pct": 63 },
+    { "center": "Toronto", "day": "Mon", "pct": 81 }, { "center": "Toronto", "day": "Tue", "pct": 87 }, { "center": "Toronto", "day": "Wed", "pct": 93 }, { "center": "Toronto", "day": "Thu", "pct": 97 }, { "center": "Toronto", "day": "Fri", "pct": 95 }, { "center": "Toronto", "day": "Sat", "pct": 74 }, { "center": "Toronto", "day": "Sun", "pct": 68 },
+    { "center": "Monterrey", "day": "Mon", "pct": 69 }, { "center": "Monterrey", "day": "Tue", "pct": 72 }, { "center": "Monterrey", "day": "Wed", "pct": 76 }, { "center": "Monterrey", "day": "Thu", "pct": 79 }, { "center": "Monterrey", "day": "Fri", "pct": 83 }, { "center": "Monterrey", "day": "Sat", "pct": 62 }, { "center": "Monterrey", "day": "Sun", "pct": 55 }
+  ],
+  "policy": { "watch_pct": 85, "critical_pct": 92 }
+}
