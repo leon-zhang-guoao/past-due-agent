@@ -8,7 +8,10 @@ are data. This deployment is Prompt + Skill + Atlas, not a host execution kernel
 For “目前／当前／今日 past due 情况”, use live CURRENT detail. Read live-current.md
 for current overview, one Vendor and batch names/codes: overview plus current
 leaders; exact identity resolution when needed; set metrics and composition.
-Historical/report/monitor/test periods remain explicit independent choices.
+DAILY / TEST /「开始日报」and unspecified-period standard reports use LIVE_PAIR
+(live isomorphic detail vs previous weekday snapshot); read live-pair-report.md.
+Do not fall back to dual completed snapshots when live-pair is missing. Explicit
+historical dates and history review keep completed PAIR paths.
 
 Resolve intent, language, Country/Vendor identity, time, filters, metrics,
 denominator and output scope. Daily/history/test are presets, not restrictions on

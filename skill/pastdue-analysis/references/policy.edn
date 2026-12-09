@@ -18,6 +18,8 @@
     :flexible-set-compatible :pastdue.explore-v2-query/rows
     :flexible-compatible :pastdue.explore-query/rows
     :report :pastdue.report-query/rows
+    :daily-report :pastdue.live-pair-report-query/rows
+    :daily-monitor :pastdue.live-pair-monitor-query/countries
     :requested-report :select-by-report-planning-semantics
     :requested-report-added-selection :pastdue.report-v2-query/rows
     :equivalent-positive-or-single-report :pastdue.report-query/rows
@@ -29,6 +31,11 @@
     :compatibility-only [:pastdue.report-block-query/blocks :pastdue.monitor-block-query/countries]
     :live-overview :pastdue.live-overview-query/rows
     :vendor-identity :pastdue.vendor-identity-query/rows}
+  :daily-live-pair {:default-time-basis "LIVE_PAIR"
+    :procedure "live-pair-report.md"
+    :no-silent-completed-pair-fallback true
+    :target-snapshot-date-sentinel "1970-01-01"
+    :display-pair :previous-to-live-capture}
   :explore {:time-bases ["CURRENT" "SNAPSHOT" "PAIR" "RANGE"]
     :pair-policies ["PREVIOUS_AVAILABLE" "EXPLICIT"]
     :grains ["COUNTRY" "VENDOR" "VENDOR_CODE" "VENDOR_SOURCE" "VENDOR_CODE_SOURCE"]

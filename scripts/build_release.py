@@ -50,7 +50,8 @@ REF_NAMES = {'atlas-query-playbook.md', 'completion-contract.md', 'current-conte
              'explore-v2-query.eql', 'explore-v3.md', 'explore-v3-query.eql',
              'report-planning.md', 'report-v2-query.eql', 'current-v2-query.eql',
              'report-page-read.sql', 'current-page-read.sql', 'report-eta-read.sql', 'live-current.md', 'live-overview-query.eql',
-             'vendor-identity-query.eql', 'current-metrics-read.sql', 'current-buckets-read.sql'}
+             'vendor-identity-query.eql', 'current-metrics-read.sql', 'current-buckets-read.sql',
+             'live-pair-report.md', 'live-pair-report-query.eql', 'live-pair-monitor-query.eql'}
 HTML_REF_NAMES = {'payload-contract.md', 'html-shell.md', 'acceptance-checklist.md',
                   'sample-payload.json', 'sub-agent-contract.md', 'business-storyteller.md'}
 HTML_SCRIPT_NAMES = {'payload_gate.py', 'render_ops_shell.py', 'verify_artifact.py'}
@@ -61,6 +62,8 @@ REQUIRED_RESOLVERS = {
     'pastdue_v3_report_query_rows',
     'pastdue_v3_explore_query_rows',
     'pastdue_v3_explore_v3_query_rows',
+    'pastdue_v3_live_pair_report_query_rows',
+    'pastdue_v3_live_pair_monitor_query_countries',
 }
 SECRET = re.compile(r'oat_v1\.|Authorization\s*:\s*Bearer\s+\S+|'
                     r'jdbc:clickhouse://(?!\$)|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY|'

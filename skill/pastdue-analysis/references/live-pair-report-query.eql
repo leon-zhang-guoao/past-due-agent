@@ -1,0 +1,61 @@
+; LIVE_PAIR structured report. T = live isomorphic detail; P = previous weekday snapshot.
+; Do not send target/previous snapshot dates. Never print target-snapshot-date 1970-01-01 as T.
+; Display: previous-snapshot-date → live(queried-at-local).
+{:entity {:pastdue.live-pair-report-query/country-code "CA"
+    :pastdue.live-pair-report-query/calendar-mode "WEEKDAYS"
+    :pastdue.live-pair-report-query/selection-mode "POSITIVE_TOP_N"
+    :pastdue.live-pair-report-query/top-n 10
+    :pastdue.live-pair-report-query/vendor-code 0}
+  :query [{:pastdue.live-pair-report-query/rows
+    [:pastdue.live-pair-report-fact/scope-key
+     :pastdue.live-pair-report-fact/record-type
+     :pastdue.live-pair-report-fact/country-code
+     :pastdue.live-pair-report-fact/vendor-code
+     :pastdue.live-pair-report-fact/target-snapshot-date
+     :pastdue.live-pair-report-fact/previous-snapshot-date
+     :pastdue.live-pair-report-fact/calendar-mode
+     :pastdue.live-pair-report-fact/time-basis
+     :pastdue.live-pair-report-fact/vendor-name
+     :pastdue.live-pair-report-fact/dimension
+     :pastdue.live-pair-report-fact/eta-value
+     :pastdue.live-pair-report-fact/row-kind
+     :pastdue.live-pair-report-fact/scope-status
+     :pastdue.live-pair-report-fact/metric-version
+     :pastdue.live-pair-report-fact/selection-mode
+     :pastdue.live-pair-report-fact/target-past-due-count
+     :pastdue.live-pair-report-fact/previous-past-due-count
+     :pastdue.live-pair-report-fact/past-due-count-change
+     :pastdue.live-pair-report-fact/target-open-count
+     :pastdue.live-pair-report-fact/previous-open-count
+     :pastdue.live-pair-report-fact/target-country-open
+     :pastdue.live-pair-report-fact/previous-country-open
+     :pastdue.live-pair-report-fact/contribution-rank
+     :pastdue.live-pair-report-fact/selected-vendor-count
+     :pastdue.live-pair-report-fact/target-vendor-ratio
+     :pastdue.live-pair-report-fact/previous-vendor-ratio
+     :pastdue.live-pair-report-fact/target-country-contribution
+     :pastdue.live-pair-report-fact/previous-country-contribution
+     :pastdue.live-pair-report-fact/delta-country-contribution
+     :pastdue.live-pair-report-fact/positive-contribution-share
+     :pastdue.live-pair-report-fact/selected-positive-coverage
+     :pastdue.live-pair-report-fact/display-rank
+     :pastdue.live-pair-report-fact/expected-bucket-count
+     :pastdue.live-pair-report-fact/other-bucket-count
+     :pastdue.live-pair-report-fact/increase-total
+     :pastdue.live-pair-report-fact/decrease-total
+     :pastdue.live-pair-report-fact/net-change
+     :pastdue.live-pair-report-fact/previous-total
+     :pastdue.live-pair-report-fact/target-total
+     :pastdue.live-pair-report-fact/previous-expected-total
+     :pastdue.live-pair-report-fact/target-expected-total
+     :pastdue.live-pair-report-fact/expected-record-count
+     :pastdue.live-pair-report-fact/row-ordinal
+     :pastdue.live-pair-report-fact/counts-match
+     :pastdue.live-pair-report-fact/required
+     :pastdue.live-pair-report-fact/past-due-count-relative-change
+     :pastdue.live-pair-report-fact/business-timezone
+     :pastdue.live-pair-report-fact/queried-at-local
+     :pastdue.live-pair-report-fact/target-country-past-due-count
+     :pastdue.live-pair-report-fact/previous-country-past-due-count
+     :pastdue.live-pair-report-fact/target-country-ratio
+     :pastdue.live-pair-report-fact/previous-country-ratio]}]}

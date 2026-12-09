@@ -16,7 +16,9 @@ Requested reports, including nontrigger dates and Vendor sets: read
 interface: original report for positive Top N/single Vendor, v2 for added selection
 or coverage requirements. No-alert is independent of interface choice.
 Report requests bypass alert selection; data and pair validity still apply.
-Standard: monitor/history → pinned report-query/rows. Interactive: discovered
+DAILY/TEST/unspecified-period standard reports: [live-pair-report.md](live-pair-report.md)
+→ live-pair monitor then live-pair-report-query/rows. Explicit historical pairs:
+monitor/history → pinned report-query/rows. Interactive: discovered
 explore-v3-query/rows preferred; read [v3 contract](explore-v3.md) and
 [complete EQL](explore-v3-query.eql). v2 and old explore remain compatible. Read
 [interactive planning](interactive-planning.md) and [v2 contract](explore-v2.md)

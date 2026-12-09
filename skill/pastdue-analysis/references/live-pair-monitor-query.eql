@@ -1,0 +1,20 @@
+; LIVE_PAIR Country trigger scan. No target snapshot date input.
+; previous-snapshot-date is server-resolved previous WEEKDAYS snapshot.
+{:entity {:pastdue.live-pair-monitor-query/calendar-mode "WEEKDAYS"
+    :pastdue.live-pair-monitor-query/relative-change-threshold 0.1}
+  :query [{:pastdue.live-pair-monitor-query/countries
+    [:pastdue.live-pair-monitor-fact/country-code
+     :pastdue.live-pair-monitor-fact/previous-snapshot-date
+     :pastdue.live-pair-monitor-fact/calendar-mode
+     :pastdue.live-pair-monitor-fact/time-basis
+     :pastdue.live-pair-monitor-fact/queried-at-local
+     :pastdue.live-pair-monitor-fact/business-status
+     :pastdue.live-pair-monitor-fact/data-status
+     :pastdue.live-pair-monitor-fact/target-past-due-count
+     :pastdue.live-pair-monitor-fact/previous-past-due-count
+     :pastdue.live-pair-monitor-fact/target-open-count
+     :pastdue.live-pair-monitor-fact/previous-open-count
+     :pastdue.live-pair-monitor-fact/target-past-due-ratio
+     :pastdue.live-pair-monitor-fact/previous-past-due-ratio
+     :pastdue.live-pair-monitor-fact/relative-ratio-change
+     :pastdue.live-pair-monitor-fact/percentage-point-change]}]}

@@ -31,9 +31,9 @@ if instructions are truncated, read that section separately before using it.
 
 | Mode | Facts and scope |
 |---|---|
-| DAILY | Monitor all requested Countries; drill real eligible triggers, US/CA independently by default. |
+| DAILY | LIVE_PAIR: live isomorphic detail vs previous weekday snapshot. Monitor then drill real eligible triggers; US/CA independently by default. See [live-pair-report.md](references/live-pair-report.md). |
 | HISTORICAL | Read events, normally analyze latest event per Country; events-only stops at the list. |
-| TEST | Same full report, force applicable analysis for valid pairs; keep actual trigger and TEST_FORCED/THRESHOLD_MET separate. No positive Vendors is a valid empty path, not negative-Vendor substitution. |
+| TEST | Same LIVE_PAIR full report, force applicable analysis for valid pairs; keep actual trigger and TEST_FORCED/THRESHOLD_MET separate. No positive Vendors is a valid empty path, not negative-Vendor substitution. |
 | INTERACTIVE | Query relevant graph facts/modules through live-current or composable explore. No implicit daily Top10, positive-only, nearest-date or full-report restriction. |
 
 For an explicit report, a single/set Vendor question or a report follow-up, read

@@ -424,6 +424,8 @@ def build(graph_path=None):
     add_current_v2(doc)
     from build_live_current import add_live_current
     add_live_current(doc)
+    from build_live_pair_report import add_live_pair_report
+    add_live_pair_report(doc)
     write(graph_path,doc)
     return doc
 

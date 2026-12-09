@@ -64,7 +64,7 @@ def validate(doc):
         if re.search(r'snapshot_date\s+IN\s*\(\s*(?:p\.)?(?:latest|target)_snapshot_date',sql,re.I):errors.append(f'{rid}: unsupported pair join')
         if 'toUInt8(' in sql:errors.append(f'{rid}: unsafe JDBC UInt8 output')
         if rid.startswith('pastdue_v3_'):
-            default=1000 if rid in ('pastdue_v3_report_query_rows','pastdue_v3_explore_v2_query_rows','pastdue_v3_explore_v3_query_rows') else 200
+            default=1000 if rid in ('pastdue_v3_report_query_rows','pastdue_v3_explore_v2_query_rows','pastdue_v3_explore_v3_query_rows','pastdue_v3_live_pair_report_query_rows') else 200
             if r.get(':pagination')!={':default':default,':max':1000}:errors.append(f'{rid}: missing v3 page bounds')
             if r.get(':result/cardinality')!=':many':errors.append(f'{rid}: invalid cardinality')
             allowed=set(r.get(':sort',{}).get(':allowed',[]))

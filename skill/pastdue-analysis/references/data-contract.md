@@ -12,8 +12,18 @@ Required new interfaces missing → deployment gap, never silent v3/v2 fallback.
 `pastdue.vendor-identity-query/rows` resolves batch exact names and codes with
 ambiguity, missing coverage and pagination. Read [live current](live-current.md)
 for input/record definitions, scope differences and the existing current-v2 set
-route. General currently/today situation uses live detail; historical/report
-presets retain their explicit dates. No source refresh timestamp is claimed.
+route. General currently/today situation uses live detail; historical explicit
+dates retain completed pairs. No source refresh timestamp is claimed.
+
+## LIVE_PAIR daily — 3.8
+
+`pastdue.live-pair-monitor-query/countries` and
+`pastdue.live-pair-report-query/rows` compare snapshot-isomorphic live detail (T)
+to the previous WEEKDAYS snapshot (P). Inputs omit target/previous dates (P is
+server-resolved). Report facts add `time-basis=LIVE_PAIR`; `target-snapshot-date`
+is sentinel `1970-01-01` (not business T). Read [live-pair-report.md](live-pair-report.md).
+Missing entities → deployment gap `LIVE_PAIR_UNAVAILABLE`, never silent
+completed-pair fallback for DAILY.
 
 ## Requested report sets — 3.6.0
 

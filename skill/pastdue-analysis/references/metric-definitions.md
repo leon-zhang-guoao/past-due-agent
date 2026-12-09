@@ -139,3 +139,12 @@ Rows with null/nonpositive Vendor code are included in Country totals and disclo
 as unattributed, excluded from Vendor ranking. The retained current-v2 Country
 share excludes null codes; see live-current.md before comparing shares across
 these scopes. Capture time is query time, not source refresh/ETL time.
+
+## LIVE_PAIR (daily default)
+
+DAILY/TEST/manual daily defaults compare **T = snapshot-isomorphic live detail**
+(`from_acct_no IS NOT NULL`, same grain as NiFi INSERT) to **P = previous WEEKDAYS
+snapshot**. Not a PAIR of two completed dates. Display
+`previous-snapshot-date → live(queried-at-local)`; sentinel `target-snapshot-date`
+`1970-01-01` is not a business T. Trigger formulas unchanged (relative ≥0.10 /
+zero-baseline). See live-pair-report.md.

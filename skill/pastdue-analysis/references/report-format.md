@@ -7,7 +7,8 @@ applicable modules below; explicit brief/custom output discloses its reduced sco
 
 ## Shared formatting
 
-Date YYYY-MM-DD, pairs previous→target, integers without thousands separators,
+Date YYYY-MM-DD, pairs previous→target (LIVE_PAIR: previous→实时(queried-at-local);
+never print sentinel target-snapshot-date 1970-01-01 as T), integers without thousands separators,
 positive changes +, negative changes −, zero 0. Ratios/shares/relative changes:
 100×returned ratio, exactly two decimals %. Contribution levels/changes: 100×ratio,
 exactly four decimals pp. Round for display only; don't recompute formulas.
@@ -26,7 +27,7 @@ Use 无数据/No data only for verified successful empty results; 未查询/Not 
    PST/PDT+offset only with trusted instant evidence. TEST title [TEST]/[测试],
    preserve actual trigger and show TEST_FORCED/THRESHOLD_MET separately.
 2. **Country 指标 / Country metrics**: all requested Countries, default US→CA.
-3. For each applicable **{Country} — {P}→{T}**:
+3. For each applicable **{Country} — {P}→{T}** (LIVE_PAIR: **{P}→实时({capture})**):
    - **Vendor 排名与主要 ETA 变化 / Vendor ranking with main ETA changes**
    - **Country Vendor 总结分析 / Country Vendor analysis summary**
    - **覆盖率与限制 / Coverage and limitations**
