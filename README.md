@@ -1,9 +1,15 @@
-# PastDue Analysis Agent — 3.9.0
+# PastDue Analysis Agent — 3.9.2
+
+3.9.2 在每轮请求开始时确定回复语言，并将它用于完整回复和报告标签。
+从 3.9.1 升级时更新 System Prompt 和分析 Skill。发布包使用 Atlas 图
+3.9.1（revision 14）。
 
 当前 Vendor 查询支持简称、名称片段及带限定词的名称。Atlas 在指定国家的
 可读数据里按词找候选，Agent 用选定的 Vendor number 读取现有指标。
-本版使用 `releases/pastdue-agent-v3.9.0.zip` 和
-`releases/pastdue-analysis-skill-v3.9.0.zip`。
+3.9.1 修复 ClickHouse 22.8 的供应商简称查询兼容性。从 3.9.0 升级时先发布
+`atlas/charts/pastdue.edn`，再同步分析 Skill 和 System Prompt 的版本。
+本版使用 `releases/pastdue-agent-v3.9.1.zip` 和
+`releases/pastdue-analysis-skill-v3.9.1.zip`。
 
 ## 3.8.0 实时日报
 

@@ -45,7 +45,7 @@ class QueryContracts(unittest.TestCase):
             self.assertEqual({a.rsplit('/',1)[1] for a in b.flatten_output(r[':output']) if not a.endswith('/rows')},{n for n,_ in fields})
             entity=self.doc[':vocabulary'][':entities']['pastdue.'+prefix+'-fact']
             self.assertIn(':pastdue.'+prefix+'-fact/scope-key',entity[':entity/identity'])
-        self.assertEqual(self.doc[':publication'][':release/version'],'3.9.0')
+        self.assertEqual(self.doc[':publication'][':release/version'],'3.9.1')
 
     def test_additive_explore_preserves_existing_interfaces(self):
         from build_explore_v2 import add_explore_v2, INPUTS, FIELDS
@@ -68,6 +68,10 @@ class QueryContracts(unittest.TestCase):
         live_pair_sql = {RID: report_sql, MONITOR_RID: monitor_sql}
         for section in (':resolvers',':bindings'):
             for name,value in baseline[':execution'][section].items():
+                if section == ':bindings' and name == 'pastdue_v3_vendor_name_search_query_rows-sql':
+                    from build_vendor_name_search import search_sql
+                    value = copy.deepcopy(value)
+                    value[':binding/implementation'][':query'] = search_sql()
                 if section == ':resolvers' and name in live_pair_sql:
                     resolver = self.doc[':execution'][section][name]
                     self.assertEqual(resolver[':input'], value[':input'])

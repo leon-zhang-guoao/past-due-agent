@@ -1,7 +1,9 @@
 # Report modules — 3.3.16 (single layout authority)
 
-Use structured facts, not 3.2 long Markdown blocks. Same modules and column order
-in Chinese and English; choose ONE language. Code/Vendor names remain literal data.
+Use structured facts. Use the reply language already resolved by the system
+prompt. Apply its labels and examples across all sections and cells. For Markdown
+in a language without supplied labels, translate the English labels and keep
+their meaning and column order. Preserve literal codes and Vendor names.
 Interactive answers compose only relevant modules. Standard reports use all
 applicable modules below; explicit brief/custom output discloses its reduced scope.
 

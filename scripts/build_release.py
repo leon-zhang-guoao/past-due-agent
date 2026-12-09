@@ -16,7 +16,7 @@ from edn_io import read, loads, dumps, K
 from run_golden_eval import run_checks
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '3.9.0'
+VERSION = '3.9.2'
 SKILL = 'skill/pastdue-analysis/'
 HTML_SKILL = 'skill/pastdue-html-report/'
 MANIFEST_PATH = SKILL + 'references/release-manifest.edn'
@@ -249,7 +249,7 @@ def _manifest(full, skill, offline, sql, inputs, doc, baseline):
         ':artifact-input-sha256': inputs,
         ':agent-contract-version': VERSION,
         ':recommended-atlas-publication': doc[':publication'][':release/version'],
-        ':atlas-compatibility': 'Graph 3.9.0 revision 13 adds readable CURRENT Vendor name candidates to the 3.8 report and metrics contract. Native 22.8 and deployed JDBC/permissions/latency/Agent acceptance require separate evidence.',
+        ':atlas-compatibility': 'Graph 3.9.1 revision 14 fixes Vendor name search on ClickHouse 22.8. See the offline receipt for native coverage and skip status. Deployed JDBC, permissions, latency and Agent behavior require live acceptance.',
         ':source-report-page-default': 1000,
         ':compatible-metric-version': '3.1.0',
         ':manifest-self-hash': 'excluded-to-avoid-recursion',

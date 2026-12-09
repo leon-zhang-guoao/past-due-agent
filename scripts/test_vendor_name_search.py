@@ -44,7 +44,10 @@ class SearchSQL(unittest.TestCase):
             ('CA',116,'Acme Commercial Distribution','NS','EDI',1,'LATE'),
             ('CA',117,'Acme Commercial-Services','NR','EDI',1,'LATE'),
             ('CA',118,'Lenova Canada - Commercial','NR','EDI',1,'LATE'),
-            ('CA',120,'Lenova Canada - Consumer','NR','EDI',1,'LATE')""")
+            ('CA',120,'Lenova Canada - Consumer','NR','EDI',1,'LATE'),
+            ('US',201,'HP INC.','NR','EDI',1,'LATE'),
+            ('CA',202,'HP Canada','SH','EDI',1,'LATE'),
+            ('CA',203,'HPE Canada','SH','EDI',1,'LATE')""".replace('\n', ' '))
 
     def search(self, names, mode='WORDS', countries=('CA',), **params):
         return self.sql(RID, countries_json=json.dumps(countries, ensure_ascii=False),
@@ -74,6 +77,17 @@ class SearchSQL(unittest.TestCase):
         rows = self.search(['Lenovo Commercial'], countries=('CA', 'US'))
         self.assertEqual({(r['country_code'], int(r['vendor_code'])) for r in rows[1:]},
                          {('CA', 100), ('US', 100)})
+
+    def test_original_hp_request_returns_whole_word_candidates(self):
+        countries = ('US', 'CA')
+        exact = self.sql('pastdue_v3_vendor_identity_query_rows',
+                         countries_json=json.dumps(countries), vendor_names_json='["hp"]',
+                         page_size=50, _atlas_narrow=True)
+        self.assertEqual([r['scope_status'] for r in exact], ['OK', 'NO_READABLE_MATCH'])
+        rows = self.search(['hp'], countries=countries)
+        self.assertEqual(rows[0]['scope_status'], 'OK')
+        self.assertEqual([(r['country_code'], int(r['vendor_code']), r['match_kind'])
+                          for r in rows[1:]], [('CA', 202, 'ALL_WORDS'), ('US', 201, 'ALL_WORDS')])
 
     def test_suggestions_are_marked_and_respect_the_other_words(self):
         for spelling in ('Lenvo', 'Lenvoo', 'Lenovoo', 'lenovp'):

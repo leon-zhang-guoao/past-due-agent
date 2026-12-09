@@ -19,21 +19,32 @@ FIELDS = [
 ]
 
 
-def search_sql():
+def name_words(expression):
     # Fold ASCII case like the exact resolver, leaving non-ASCII text intact.
-    # Use bounded ASCII edit checks for suggestions on older ClickHouse builds.
+    return (f"extractAll(translate({expression},'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),"
+            r"'[\\p{L}\\p{M}\\p{N}]+')")
+
+
+def spelling_suggestion():
+    # ClickHouse 22.8 accepts lambdas as array arguments, not named WITH functions.
+    # Check one ASCII insertion, deletion, substitution or adjacent transposition.
+    def without_letter(word):
+        return f'concat(substring({word},1,i-1),substring({word},i+1))'
+
+    return f"""match(typo,'^[a-z]{{5,32}}$') AND arrayExists(w ->
+        if(match(w,'^[a-z]{{4,33}}$') AND abs(toInt64(length(w))-toInt64(length(typo)))<=1,
+           multiIf(length(typo)=length(w),
+             arrayExists(i -> {without_letter('typo')}={without_letter('w')}
+               OR concat(substring(typo,1,i-1),substring(typo,i+1,1),substring(typo,i,1),
+                         substring(typo,i+2))=w,range(1,length(typo)+1)),
+             length(typo)>length(w),arrayExists(i -> {without_letter('typo')}=w,range(1,length(typo)+1)),
+             arrayExists(i -> {without_letter('w')}=typo,range(1,length(w)+1))),
+           false),words)"""
+
+
+def search_sql():
     return 'WITH '+string_array_cte('countries_json', 'countries', True)+string_array_cte(
-        'vendor_names_json', 'names')+r"""
- (s -> extractAll(translate(s,'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz'),
- '[\\p{L}\\p{M}\\p{N}]+')) AS name_words,
- ((s,i) -> concat(substring(s,1,i-1),substring(s,i+1))) AS remove_letter,
- ((s,i) -> concat(substring(s,1,i-1),substring(s,i+1,1),substring(s,i,1),substring(s,i+2))) AS swap_letters,
- ((a,b) -> multiIf(length(a)=length(b),
-     arrayExists(i -> remove_letter(a,i)=remove_letter(b,i) OR swap_letters(a,i)=b,
-                 range(1,length(a)+1)),
-   length(a)=length(b)+1, arrayExists(i -> remove_letter(a,i)=b,range(1,length(a)+1)),
-   length(b)=length(a)+1, arrayExists(i -> remove_letter(b,i)=a,range(1,length(b)+1)),
-   false)) AS one_edit,
+        'vendor_names_json', 'names')+fr"""
  input_control AS (
  SELECT multiIf(NOT (SELECT valid FROM countries) OR empty((SELECT values FROM countries)),
                 'INVALID_COUNTRIES',
@@ -44,7 +55,7 @@ def search_sql():
  :search_mode NOT IN ('WORDS','SUGGESTIONS'),'INVALID_SEARCH_MODE',
  :page_after_ordinal<0 OR :page_size NOT BETWEEN 1 AND 199,'INVALID_PAGE','OK') AS input_status),
  requests AS (
- SELECT arrayMap(s -> tuple(s,name_words(s)),(SELECT values FROM names)) AS requested),
+ SELECT arrayMap(s -> tuple(s,{name_words('s')}),(SELECT values FROM names)) AS requested),
  vendor_names AS (
  SELECT DISTINCT country_code,toInt64(ifNull(from_acct_no,0)) AS vendor_code,
         ifNull(vendor_name,'') AS vendor_display_name
@@ -53,18 +64,16 @@ def search_sql():
  AND country_code IN (SELECT arrayJoin(values) FROM countries)
  AND toInt64(ifNull(from_acct_no,0))>0 AND notEmpty(ifNull(vendor_name,''))),
  comparisons AS (
- SELECT country_code,vendor_code,vendor_display_name,name_words(vendor_display_name) AS words,
+ SELECT country_code,vendor_code,vendor_display_name,{name_words('vendor_display_name')} AS words,
  arrayJoin((SELECT requested FROM requests)) AS original,
  original.1 AS requested_token,original.2 AS terms,
  arrayFilter(t -> NOT has(words,t),terms) AS missing,
+ missing[1] AS typo,
  multiIf(empty(missing) AND words=terms,1,empty(missing),2,3) AS match_priority
  FROM vendor_names
- WHERE notEmpty(terms) AND arrayExists(t -> lengthUTF8(t)>=2 AND match(t,'\\p{L}'),terms)
+ WHERE notEmpty(terms) AND arrayExists(t -> lengthUTF8(t)>=2 AND match(t,'\\p{{L}}'),terms)
  AND if(:search_mode='WORDS',empty(missing),
-        length(missing)=1 AND match(missing[1],'^[a-z]{5,32}$')
-        AND arrayExists(w -> match(w,'^[a-z]{4,33}$')
-        AND abs(toInt64(length(w))-toInt64(length(missing[1])))<=1
-        AND one_edit(missing[1],w),words))),
+        if(length(missing)=1,{spelling_suggestion()},false))),
  candidates AS (
  SELECT requested_token,country_code,vendor_code,min(tuple(match_priority,vendor_display_name)) AS hit
  FROM comparisons GROUP BY requested_token,country_code,vendor_code),
@@ -78,7 +87,9 @@ def search_sql():
  SELECT 'CANDIDATE' AS record_type,'OK' AS scope_status,requested_token,
  country_code,vendor_code,vendor_name,match_kind,candidate_count,row_ordinal FROM ranked
  UNION ALL
- SELECT 'CONTROL',input_status,'','',toInt64(0),'','',toInt64(0),toInt64(0) FROM input_control),
+ SELECT 'CONTROL' AS record_type,input_status AS scope_status,'' AS requested_token,
+ '' AS country_code,toInt64(0) AS vendor_code,'' AS vendor_name,'' AS match_kind,
+ toInt64(0) AS candidate_count,toInt64(0) AS row_ordinal FROM input_control),
  measured AS (
  SELECT *,toInt64(count() OVER ()) AS expected_record_count,
  toString(groupBitXor(cityHash64(toJSONString(tuple(record_type,scope_status,
@@ -105,5 +116,5 @@ def add_vendor_name_search(doc):
                    'Rows carry identity and match evidence only.')
     doc[':execution'][':resolvers'][RID][K(':description')] = description
     doc[':vocabulary'][':entities'][PARENT][K(':entity/description')] = description
-    doc[':publication'][K(':release/version')] = '3.9.0'
-    doc[':publication'][K(':source/revision')] = 13
+    doc[':publication'][K(':release/version')] = '3.9.1'
+    doc[':publication'][K(':source/revision')] = 14

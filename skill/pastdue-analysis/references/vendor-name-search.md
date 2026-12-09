@@ -7,8 +7,9 @@ Country, Vendor qualifiers and metric filters throughout the request.
    name, straight to [vendor-name-search-query.eql](vendor-name-search-query.eql)
    in WORDS mode. For ordinary names start with live-current.md's exact lookup.
    Send only name tokens with a verified NO_READABLE_MATCH to WORDS. A query
-   error or incomplete read needs its own recovery. Keep exact matches and
-   handle exact ambiguities independently.
+   error or incomplete read needs its own recovery. Use the specific EQL example
+   once the resolver is known. Keep exact matches and handle exact ambiguities
+   independently.
 2. Send the original name text and the same Country list as the exact lookup.
    WORDS treats spaces and punctuation as separators and folds ASCII case.
    Every complete input word must occur in the Vendor name. NORMALIZED_NAME
@@ -28,7 +29,9 @@ Country, Vendor qualifiers and metric filters throughout the request.
    ASCII words of at least five letters and retains the other query words.
    Require user selection for every suggestion. If neither search finds a
    candidate, ask for a distinguishing word or Vendor number. Report an
-   unavailable search as such, including when the capability is absent.
+   unavailable search as such, including when the capability is absent. If Atlas
+   fails, state that the candidate query failed, keep any independently verified
+   results, and include the Atlas reference when available.
 5. Batch the selected Country + Vendor codes in current-v2. Use the result's
    coverage to distinguish a known Vendor with no readable metrics from a
    measured zero. For follow-ups such as "the commercial one", narrow the

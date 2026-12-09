@@ -38,11 +38,11 @@ Do not substitute offline suites or model PASS for actual acceptance.
 - Code=US joint evidence in CA and US; narrative follows ranking, no technical column.
 - Chinese/English same modules/columns/dates/facts, appropriate request language;
   one fixed scope repeat to observe variability, no deterministic-rendering claim.
-- In a new session and after a Chinese turn, run `start test` with Atlas success
-  and failure. Check all generated copy, including the error and HTML offer, is
-  English. Run `开始测试` after an English turn and verify the reverse. Check an
-  explicit language request overrides the message language. Preserve literal
-  Vendor names and diagnostic identifiers.
+- Switch request languages in the same session, using both short requests and
+  paraphrases, with Atlas success and failure. Check the entire reply, including
+  table cells, errors and HTML offers. Include mixed-language quoted data, an
+  explicit language override and a follow-up containing only a Vendor code.
+  Preserve literal Vendor names and diagnostic identifiers.
 - LIVE_PAIR Markdown and HTML show the actual prior snapshot and live capture
   in the resolved language. Check Monday, a missed weekday, missing baseline,
   no readable live data, and exact-set and all-sign Top N report pagination.
@@ -54,6 +54,12 @@ Do not substitute offline suites or model PASS for actual acceptance.
   call. Confirm exact names, known codes, daily and historical requests use their
   existing routes. Verify partial-name lookup on the deployed ClickHouse version
   and account for latency and permissions.
+- Replay `帮我查询 hp 的past due 情况和eta code` with the default US/CA
+  scope. Verify the exact lookup's no-match leads to a successful WORDS
+  query, then verify metrics for the selected Country and Vendor codes.
+  A source error should identify the failed query and include its Atlas reference.
+  Run the native SQL suite with `CLICKHOUSE22_BIN` set to the 22.8.21.38 executable
+  using `python3 -B scripts/test_clickhouse22_vendor_search.py`.
 - Monday/Tuesday run, Friday→Monday snapshot, DST, missing weekday, stale warnings.
 - Daily nontrigger metrics only; TEST forces eligible work with true business status;
   history events-only vs latest-event full; explicit historical pair vs nearest pair.

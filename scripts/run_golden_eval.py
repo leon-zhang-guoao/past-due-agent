@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CHECKS = ['validate_bundle.py', 'test_query_contracts.py', 'test_top10_changes.py',
           'test_report_contracts.py', 'test_report_v2.py', 'test_current_v2.py',
           'test_page_reads.py', 'test_eta_read.py', 'test_live_current.py',
-          'test_live_pair_report.py', 'test_vendor_name_search.py']
+          'test_live_pair_report.py', 'test_vendor_name_search.py',
+          'test_clickhouse22_vendor_search.py']
 
 
 def run_checks(root=ROOT):

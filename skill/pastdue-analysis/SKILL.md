@@ -3,7 +3,7 @@ name: pastdue-analysis
 description: Analyze PastDue current data, snapshots, comparisons and trends through Atlas; generate requested reports with or without alerts, investigate one or several Vendors, and run daily monitoring, historical review or start test / 开始测试.
 ---
 
-# PastDue Analysis — 3.9.0
+# PastDue Analysis — 3.9.2
 
 ## 1. Resolve the analysis specification
 
