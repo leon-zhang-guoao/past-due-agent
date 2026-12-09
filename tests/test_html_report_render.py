@@ -17,6 +17,7 @@ from render_ops_shell import (  # noqa: E402
     fmt_signed,
     render_ops_shell,
 )
+from verify_artifact import Document, verify_artifact
 
 FIX = Path(__file__).resolve().parent / "fixtures"
 
@@ -76,6 +77,50 @@ class HtmlRenderTests(unittest.TestCase):
         self.assertIn('<html lang="en">', html)
         self.assertIn("<th>Business status</th>", html)
         self.assertIn("<th>Check totals</th>", html)
+
+    def test_live_capture_uses_the_report_language_and_preserves_vendor_names(self):
+        payload = load_valid()
+        payload["meta"].update({"time-basis": "LIVE_PAIR", "language": "en"})
+        payload["run"] = {"conclusion": "Comparison complete."}
+        payload["scope_gaps"] = {"notes": ["One weekday snapshot is missing."]}
+        country = payload["countries"][0]
+        del country["target-snapshot-date"]
+        country.update({"previous-snapshot-date": "2026-10-22",
+                        "queried-at-local": "2026-10-26 08:00:00",
+                        "expected-previous-snapshot-date": "2026-10-23",
+                        "snapshot-gap-days": 4, "missing-workdays-between": 1})
+        payload["per_country"][0].update({"summary": "One driver.", "coverage": "Complete."})
+        vendor = payload["per_country"][0]["ranking"][0]
+        vendor.update({"vendor-name": "供应商", "main-code-changes": "NR +44",
+                       "main-source-changes": "EDI +44", "check-totals": "Matched",
+                       "analysis-status": "Verified"})
+        html = render_ops_shell(payload)
+        verify_artifact(payload, html)
+        self.assertIn("<th>Live capture time</th>", html)
+        self.assertIn("2026-10-22→Live (2026-10-26 08:00:00)", html)
+        self.assertIn("供应商", html)
+        body = Document(html).root.find("body")[0]
+        # Ignore the original Vendor name and the payload keys/data embedded as JSON.
+        visible = "".join(node.text() for node in body.children
+                          if hasattr(node, "tag") and node.tag not in ("script", "style"))
+        self.assertNotRegex(visible.replace("供应商", ""), r"[\u3400-\u9fff]")
+        self.assertNotIn("1970-01-01", html)
+
+        payload["meta"]["language"] = "zh"
+        localized = render_ops_shell(payload)
+        self.assertIn("<th>实时采集时间</th>", localized)
+        self.assertIn("2026-10-22→实时（2026-10-26 08:00:00）", localized)
+
+    def test_live_payload_rejects_a_fake_target_snapshot(self):
+        payload = load_valid()
+        payload["meta"]["time-basis"] = "LIVE_PAIR"
+        del payload["run"]["pairs"]
+        payload["countries"][0].update({"target-snapshot-date": "1970-01-01",
+                                        "queried-at-local": "2026-10-26 08:00:00",
+                                        "expected-previous-snapshot-date": "2026-10-23",
+                                        "missing-workdays-between": 0})
+        with self.assertRaisesRegex(ValueError, "periods"):
+            render_ops_shell(payload)
 
     def test_embedded_json_roundtrip(self):
         payload = load_valid()

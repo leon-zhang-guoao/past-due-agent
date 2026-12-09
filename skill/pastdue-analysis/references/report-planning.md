@@ -30,11 +30,9 @@ the answer. Preserve established scope on follow-ups, including “改成报告�
 
 ## LIVE_PAIR daily reports
 
-Read [live-pair-report.md](live-pair-report.md). DAILY/TEST/manual daily and
-unspecified-period standard reports use live-pair monitor then
-`pastdue.live-pair-report-query/rows` (same selection-mode/top-n/vendor-code
-conventions as classic report). Missing capability → `LIVE_PAIR_UNAVAILABLE`;
-no silent dual-snapshot fallback.
+Follow [live-pair-report.md](live-pair-report.md) for the monitor, selection,
+and paging. Daily and test use the compact positive-driver report. An on-demand
+report defaults to all-sign Top 10; preserve an explicit ranking or Vendor set.
 
 ## Completed-pair reports
 
@@ -46,7 +44,6 @@ no silent dual-snapshot fallback.
 
    | Semantics | Default interface |
    |---|---|
-   | DAILY/TEST / unspecified-period standard report | live-pair-report (see above); not completed-pair report-query |
    | Historical alert preset, or explicit POSITIVE_TOP_N with N=1..10 on **completed** dates | Existing report-query/rows, selection-mode=POSITIVE_TOP_N, vendor-code=0 |
    | One explicit Vendor, any contribution sign, without extra coverage requirements | Existing report-query/rows, selection-mode=SINGLE_VENDOR, top-n=1, actual vendor-code |
    | TOP_N across all signs, exact multiple-Vendor set, positive N=11..100, or explicit set-coverage evidence | report-v2-query/rows |

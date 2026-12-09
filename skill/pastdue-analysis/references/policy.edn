@@ -21,7 +21,8 @@
     :daily-report :pastdue.live-pair-report-query/rows
     :daily-monitor :pastdue.live-pair-monitor-query/countries
     :requested-report :select-by-report-planning-semantics
-    :requested-report-added-selection :pastdue.report-v2-query/rows
+    :requested-live-pair-report :pastdue.live-pair-requested-report-query/rows
+    :requested-completed-pair-report :pastdue.report-v2-query/rows
     :equivalent-positive-or-single-report :pastdue.report-query/rows
     :targeted-current :pastdue.current-v2-query/rows
     :monitor :pastdue.monitor-query/countries
@@ -54,7 +55,7 @@
     :stop-at-coverage false}
   :requested-report {:requires-trigger false
     :mode "INTERACTIVE"
-    :default-time-basis "PAIR"
+    :default-time-basis "LIVE_PAIR"
     :default-selection-mode "TOP_N"
     :explicit-vendors "VENDOR_SET"
     :explicit-vendor-top-n 0

@@ -1,8 +1,7 @@
 # LIVE_PAIR daily report — CURRENT vs previous weekday
 
-Default path for **DAILY**, **TEST**, manual「开始日报」, and unspecified-period
-standard reports. Spec:
-`docs/superpowers/specs/2026-12-07-pastdue-daily-live-pair-design.md`.
+Use for undated daily and test runs, undated standard reports, and comparisons
+of the current detail with the previous workday.
 
 ## Semantics
 
@@ -11,26 +10,49 @@ standard reports. Spec:
 | T | Read-only aggregate of `past_due_detail_view`, isomorphic to NiFi snapshot INSERT SELECT (`from_acct_no IS NOT NULL`) |
 | P | Previous WEEKDAYS `vendor_past_due_daily` date (`snapshot_date <` today LA; Monday → Friday) |
 
-`time-basis=LIVE_PAIR`. `target-snapshot-date` is sentinel `1970-01-01` — **never**
-print it as period T. User-facing pair:
-`{previous-snapshot-date} → 实时({queried-at-local})`.
+Use `queried-at-local` for the live period and [report-format.md](report-format.md)
+for language and labels. The original report interface carries an internal
+`target-snapshot-date` placeholder for compatibility.
 
 ## Procedure
 
-1. Discover entities `pastdue.live-pair-monitor-query` /
-   `pastdue.live-pair-report-query`. If absent → disclose `LIVE_PAIR_UNAVAILABLE`
-   and **stop**. Do **not** fall back to dual completed-snapshot monitor/report
-   as if it were live-pair.
+1. Discover the monitor and the report interface needed for this request. If
+   a required capability is missing, report `LIVE_PAIR_UNAVAILABLE` for that scope.
 2. Run [live-pair-monitor-query.eql](live-pair-monitor-query.eql) for requested
    Countries (default US/CA independently).
-3. DAILY: drill only `TRIGGERED` / `ZERO_BASELINE_INCREASE` with `data_status=OK`.
-   TEST: keep real `business_status`, force drill (`TEST_FORCED`).
-   Manual requested report: full modules when data valid; trigger not required.
-4. For each drilled Country, run [live-pair-report-query.eql](live-pair-report-query.eql)
-   with the same selection modes as classic report (`POSITIVE_TOP_N`, etc.).
-5. Assemble with [report-format.md](report-format.md). `INSUFFICIENT_PREVIOUS` /
-   monitor `INSUFFICIENT` → no Vendor drill; disclose gap.
-6. Never INSERT into `vendor_past_due_daily` from this path.
+3. Drill only Countries with `data-status=OK`. DAILY requires `TRIGGERED` or
+   `ZERO_BASELINE_INCREASE`. TEST forces selection and retains actual business
+   status. An on-demand report can run with any evaluated business status.
+   For missing or invalid data, account for each requested Country with its
+   actual status; a Country absent from the result has no verified comparison.
+   A delayed baseline with valid data stays comparable, with the actual and expected
+   dates and missing weekdays disclosed.
+4. Use [live-pair-report-query.eql](live-pair-report-query.eql) for the daily
+   and test positive Top 10, or a single known Vendor (`SINGLE_VENDOR`, top-n=1).
+   Use [live-pair-requested-report-query.eql](live-pair-requested-report-query.eql)
+   for `TOP_N` (all signs), larger `POSITIVE_TOP_N`, or an exact `VENDOR_SET`.
+5. Check each report's Country control against the monitor using the actual
+   previous date, Country totals and capture metadata. When live data changes
+   between calls, present independently verified facts with their own capture
+   and disclose the mismatch before attributing any change to Vendors.
+6. Assemble with [report-format.md](report-format.md).
+
+## Requested report selection and paging
+
+- `TOP_N` and `POSITIVE_TOP_N` take top-n 1–100 and vendor-codes-json `"[]"`.
+- `VENDOR_SET` takes top-n 0 and a nonempty JSON array of positive Int64 codes
+  as a string. Resolve names to codes first and retain the full deduplicated set.
+- Start with page-after-ordinal 0 and page-size 50 (range 1–199). Each source
+  page contains control at ordinal 0 and returns next-after-ordinal and has-more.
+  Bind every retained result to its own call. Reconcile the same scope, previous
+  date, fingerprint and expected-record-count across pages, counting control once.
+  Retain each page's capture time; matching fingerprints establish equal returned
+  facts across the reads. Follow [result-reader.md](result-reader.md) for bounded
+  recapture on drift.
+- When the control is OK and all rows are verified, account for requested codes
+  absent from VENDOR_METRICS as having no readable rows in the pair. Report
+  incomplete reads separately. Country denominators and global ranks precede
+  selection.
 
 ## Not this path
 

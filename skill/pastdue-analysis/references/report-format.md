@@ -7,8 +7,8 @@ applicable modules below; explicit brief/custom output discloses its reduced sco
 
 ## Shared formatting
 
-Date YYYY-MM-DD, pairs previous→target (LIVE_PAIR: previous→实时(queried-at-local);
-never print sentinel target-snapshot-date 1970-01-01 as T), integers without thousands separators,
+Dates use YYYY-MM-DD. Use the time-basis bindings below for the period label.
+Show integers without thousands separators,
 positive changes +, negative changes −, zero 0. Ratios/shares/relative changes:
 100×returned ratio, exactly two decimals %. Contribution levels/changes: 100×ratio,
 exactly four decimals pp. Round for display only; don't recompute formulas.
@@ -27,7 +27,7 @@ Use 无数据/No data only for verified successful empty results; 未查询/Not 
    PST/PDT+offset only with trusted instant evidence. TEST title [TEST]/[测试],
    preserve actual trigger and show TEST_FORCED/THRESHOLD_MET separately.
 2. **Country 指标 / Country metrics**: all requested Countries, default US→CA.
-3. For each applicable **{Country} — {P}→{T}** (LIVE_PAIR: **{P}→实时({capture})**):
+3. For each applicable **{Country} — {P} → {T label}**:
    - **Vendor 排名与主要 ETA 变化 / Vendor ranking with main ETA changes**
    - **Country Vendor 总结分析 / Country Vendor analysis summary**
    - **覆盖率与限制 / Coverage and limitations**
@@ -71,10 +71,25 @@ comparison HTML payload.
 | 相对变化 | Relative change | relative-ratio-change |
 | 百分点变化 | Point change | percentage-point-change (ratio→pp) |
 
-Dates not adjacent: say 较上一可用快照 / Compared with previous available snapshot,
-not 'yesterday'; include calendar gap and delay/missing-weekday warnings when returned.
-Copy every column for the chosen language, in this order. Do not drop Previous
-date, Target date or Gap days, and do not rename the headers.
+For completed PAIR, use the columns as listed. Use the actual earlier snapshot
+date and any freshness warning supplied by the source.
+
+For LIVE_PAIR, replace only the two date headers below. Use the same period
+labels in the run information, Country metrics and Vendor section headings.
+
+| Completed PAIR column | 中文 | English | LIVE_PAIR binding |
+|---|---|---|---|
+| Previous date | 上期快照日期 | Previous snapshot date | previous-snapshot-date, or localized missing status |
+| Target date | 实时采集时间 | Live capture time | queried-at-local |
+
+For {T label} use **实时（{capture}）** in Chinese or **Live ({capture})** in
+English. Use the actual capture time of the facts being described. Gap days uses
+the returned snapshot-gap-days. If missing-workdays-between is positive, state
+the actual and expected snapshot dates and the number of missing weekdays.
+For an absent baseline, display the localized missing status for previous date
+and gap. Keep internal date placeholders out of the output.
+Apply zero-baseline or no-change wording only to comparable data. Show missing
+metrics for an unavailable side, while preserving any independently verified values.
 
 ## Vendor ranking with main ETA changes
 

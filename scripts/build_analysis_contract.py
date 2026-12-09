@@ -426,6 +426,8 @@ def build(graph_path=None):
     add_live_current(doc)
     from build_live_pair_report import add_live_pair_report
     add_live_pair_report(doc)
+    from build_vendor_name_search import add_vendor_name_search
+    add_vendor_name_search(doc)
     write(graph_path,doc)
     return doc
 

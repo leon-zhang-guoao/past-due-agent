@@ -46,6 +46,8 @@ metric-version
 `mode` retains the actual `DAILY`, `TEST`, `HISTORICAL` or `INTERACTIVE` analysis
 mode. Rendering is on-demand; every mode needs the full gated payload below.
 `language` is the single resolved report language (`zh` or `en` per analysis delivery).
+Set `time-basis` to `LIVE_PAIR` for a live comparison. A completed-pair payload
+may omit `time-basis`.
 
 ---
 
@@ -57,7 +59,8 @@ mode. Rendering is on-demand; every mode needs the full gated payload below.
 | `trigger-flags` | string[] | e.g. `THRESHOLD_MET`, `TEST_FORCED` — preserve actual flags |
 | `pairs` | object | Map `country-code` → `{ previous-snapshot-date, target-snapshot-date }` |
 
-Date values in `pairs` use `YYYY-MM-DD`.
+For completed pairs, date values use `YYYY-MM-DD`. For LIVE_PAIR, omit
+`run.pairs` and use the period fields in `countries[]`.
 
 ---
 
@@ -87,6 +90,13 @@ Scalars in the payload are stored as returned by analysis (ratios as unit fracti
 e.g. `0.2` not `20%`). HTML display applies `report-format.md` shared formatting.
 
 Column header labels and table order: `report-format.md` § Country metrics columns.
+
+For LIVE_PAIR, replace `target-snapshot-date` with `queried-at-local` and include
+`expected-previous-snapshot-date` and `missing-workdays-between`. Bind each
+Country period to its verified capture in America/Los_Angeles. Use JSON null
+for an unavailable previous date or gap. A positive missing-weekday count
+belongs in the visible scope gaps with the actual and expected snapshot dates.
+Use the localized previous snapshot and live capture labels in the shared layout.
 
 ---
 

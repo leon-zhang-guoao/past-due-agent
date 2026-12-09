@@ -90,6 +90,6 @@ independent facts. Name exact remaining scope rather than generic whole-task fai
 ## Live intent default
 
 “目前／当前／今日情况” and Vendor situation without a historical period use
-[live-current.md](live-current.md): shared live overview, batch exact identity and
+[live-current.md](live-current.md): shared live overview, Vendor identity and
 current set facts. Preserve explicit inherited periods. These examples are not
 a closed intent list; other operations keep the composable explore path.

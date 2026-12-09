@@ -61,6 +61,9 @@ LABELS = {
         "conclusion": "结论",
         "flags": "触发标记",
         "pairs": "上期→本期",
+        "snapshot_date": "上期快照日期",
+        "capture": "实时采集时间",
+        "live": "实时（{}）",
         "no_items": "无缺失项记录",
         "notes": "备注",
         "items": "条目",
@@ -92,6 +95,9 @@ LABELS = {
         "conclusion": "Conclusion",
         "flags": "Trigger flags",
         "pairs": "Previous→target",
+        "snapshot_date": "Previous snapshot date",
+        "capture": "Live capture time",
+        "live": "Live ({})",
         "no_items": "No gap items recorded",
         "notes": "Notes",
         "items": "Items",
@@ -165,11 +171,13 @@ def fmt_pp(value, signed: bool = False, lang: str = "zh") -> str:
     return _scaled(value, 4, " pp", 0.0001, signed, lang)
 
 
-def fmt_relative(row: dict, lang: str = "zh") -> str:
+def fmt_relative(row: dict, lang: str = "zh", live: bool = False) -> str:
     """Relative ratio change with zero-baseline copy per report-format.md."""
     labels = LABELS.get(lang, LABELS["zh"])
     value = row.get("relative-ratio-change")
     if value is None:
+        if live and row["data-status"] != "OK":
+            return labels["missing"]
         prev = row.get("previous-past-due-count")
         tgt = row.get("target-past-due-count")
         if prev == 0 and tgt is not None and tgt > 0:
@@ -206,24 +214,25 @@ def _table(headers: list[str], rows: list[list[str]], css: str = "") -> str:
     )
 
 
-def _country_row(row: dict, lang: str) -> list[str]:
+def _country_row(row: dict, lang: str, live: bool = False) -> list[str]:
     return [
         _esc(row["country-code"]),
         _esc(row["business-status"]),
         _esc(row["data-status"]),
-        _esc(row["previous-snapshot-date"]),
-        _esc(row["target-snapshot-date"]),
+        _esc(row["previous-snapshot-date"] or (_missing(lang) if live else "—")),
+        _esc(row["queried-at-local"] if live else row["target-snapshot-date"]),
         _esc(fmt_int(row["snapshot-gap-days"], lang)),
         _esc(_pair(fmt_int(row["previous-past-due-count"], lang), fmt_int(row["target-past-due-count"], lang))),
         _esc(_pair(fmt_int(row["previous-open-count"], lang), fmt_int(row["target-open-count"], lang))),
         _esc(_pair(fmt_ratio(row["previous-past-due-ratio"], lang=lang), fmt_ratio(row["target-past-due-ratio"], lang=lang))),
-        _esc(fmt_relative(row, lang)),
+        _esc(fmt_relative(row, lang, live)),
         _esc(fmt_pp(row["percentage-point-change"], signed=True, lang=lang)),
     ]
 
 
 def _ranking_row(row: dict, lang: str) -> list[str]:
-    code_name = f"{_esc(row['vendor-code'])}／{_esc(row['vendor-name'])}"
+    separator = "／" if lang == "zh" else " / "
+    code_name = f"{_esc(row['vendor-code'])}{separator}{_esc(row['vendor-name'])}"
     return [
         _esc(fmt_int(row["contribution-rank"], lang)),
         code_name,
@@ -467,12 +476,11 @@ JS = r"""
 # --- main renderer ----------------------------------------------------------------
 
 
-def _pairs_text(payload: dict) -> str:
-    pairs = (payload.get("run") or {}).get("pairs") or {}
-    return "；".join(
-        f"{code} {p.get('previous-snapshot-date')}→{p.get('target-snapshot-date')}"
-        for code, p in pairs.items()
-    )
+def _period_label(period: dict, lang: str, live: bool) -> str:
+    previous = period.get("previous-snapshot-date") or (_missing(lang) if live else "—")
+    target = (LABELS[lang]["live"].format(period["queried-at-local"])
+              if live else period.get("target-snapshot-date", "—"))
+    return f"{previous}→{target}"
 
 
 def render_ops_shell(payload: dict) -> str:
@@ -481,12 +489,20 @@ def render_ops_shell(payload: dict) -> str:
         raise ValueError(reason)
 
     meta = payload["meta"]
-    lang = meta.get("language") if meta.get("language") in ("zh", "en") else "zh"
+    lang = meta["language"]
     labels = LABELS[lang]
     run = payload.get("run") or {}
     is_test = meta.get("mode") == "TEST"
     title = f"{labels['test_title']} {labels['title']}" if is_test else labels["title"]
-    pairs_text = _pairs_text(payload)
+    live = meta.get("time-basis") == "LIVE_PAIR"
+    countries = {row["country-code"]: row for row in payload["countries"]}
+    pairs = countries if live else run.get("pairs") or {}
+    separator = "；" if lang == "zh" else "; "
+    pairs_text = separator.join(f"{code} {_period_label(period, lang, live)}"
+                                for code, period in pairs.items())
+    country_headers = COUNTRY_HEADERS[lang][:]
+    if live:
+        country_headers[3:5] = [labels["snapshot_date"], labels["capture"]]
 
     # Header
     badge_cls = "badge test" if is_test else "badge"
@@ -536,21 +552,15 @@ def render_ops_shell(payload: dict) -> str:
     # #country-metrics
     sections.append(
         f'<section id="country-metrics" data-beat="country-metrics"><h2>{_esc(labels["country_metrics"])}</h2>'
-        + _table(COUNTRY_HEADERS[lang], [_country_row(r, lang) for r in payload["countries"]])
+        + _table(country_headers, [_country_row(r, lang, live) for r in payload["countries"]])
         + "</section>"
     )
 
     # #country-XX
     for block in payload["per_country"]:
         code = block["country-code"]
-        pair = (run.get("pairs") or {}).get(code)
-        if not pair:
-            row = next((r for r in payload["countries"] if r.get("country-code") == code), {})
-            pair = {
-                "previous-snapshot-date": row.get("previous-snapshot-date", "—"),
-                "target-snapshot-date": row.get("target-snapshot-date", "—"),
-            }
-        heading = f"{code} — {pair['previous-snapshot-date']}→{pair['target-snapshot-date']}"
+        pair = pairs.get(code) or countries[code]
+        heading = f"{code} — {_period_label(pair, lang, live)}"
         sid = f"country-{_esc(code)}"
         sections.append(
             f'<section id="{sid}" data-country="{_esc(code)}" data-beat="country"><h2>{_esc(heading)}</h2>'

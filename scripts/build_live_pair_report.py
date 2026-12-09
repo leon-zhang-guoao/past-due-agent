@@ -1,5 +1,8 @@
 """Additive LIVE_PAIR report + monitor: live detail T ↔ previous weekday snapshot P."""
-from build_analysis_contract import add_entity, add_collection, ratio, NOW_PST, TODAY_PST, VENDOR_FIELDS
+from build_analysis_contract import (
+    add_entity, add_collection, ratio, workdays, NOW_PST, TODAY_PST, VENDOR_FIELDS,
+)
+from build_explore_v2 import vendor_selection_cte
 from build_v31_contract import REPORT_FIELDS, scope_key, sparse
 from edn_io import K
 
@@ -8,6 +11,11 @@ CHILD = 'pastdue.live-pair-report-fact'
 RID = 'pastdue_v3_live_pair_report_query_rows'
 INPUTS = [('country-code', 'string'), ('calendar-mode', 'string'),
           ('selection-mode', 'string'), ('top-n', 'integer'), ('vendor-code', 'integer')]
+REQUESTED_PARENT = 'pastdue.live-pair-requested-report-query'
+REQUESTED_CHILD = 'pastdue.live-pair-requested-report-fact'
+REQUESTED_RID = 'pastdue_v3_live_pair_requested_report_query_rows'
+REQUESTED_INPUTS = INPUTS[:-1] + [('vendor-codes-json', 'string'),
+                                 ('page-after-ordinal', 'integer'), ('page-size', 'integer')]
 # Studio /api/pathom uses pr-str; Java LocalDate/LocalDateTime/Instant become #object[...].
 # Live-pair is new: emit ISO strings so Studio and data-plane both round-trip as EDN strings.
 _TEMPORAL_STRING = {'target-snapshot-date', 'previous-snapshot-date', 'queried-at-local'}
@@ -15,9 +23,11 @@ LIVE_PAIR_FIELDS = [
     (n, 'string' if n in _TEMPORAL_STRING else t)
     for n, t in REPORT_FIELDS + [('time-basis', 'string')]
 ]
+PAGE_FIELDS = [('page-record-count', 'integer'), ('next-after-ordinal', 'integer'),
+               ('has-more', 'boolean'), ('result-fingerprint', 'string')]
 TARGET_SENTINEL = "toDate('1970-01-01')"
 TARGET_SENTINEL_STR = "'1970-01-01'"
-CAPTURE_LOCAL = f"formatDateTime({NOW_PST}, '%Y-%m-%d %H:%M:%S')"
+CAPTURE_LOCAL = f"toString({NOW_PST})"
 
 MONITOR_PARENT = 'pastdue.live-pair-monitor-query'
 MONITOR_CHILD = 'pastdue.live-pair-monitor-fact'
@@ -25,6 +35,8 @@ MONITOR_RID = 'pastdue_v3_live_pair_monitor_query_countries'
 MONITOR_INPUTS = [('calendar-mode', 'string'), ('relative-change-threshold', 'decimal')]
 MONITOR_FIELDS = [
     ('country-code', 'string'), ('previous-snapshot-date', 'string'), ('calendar-mode', 'string'),
+    ('expected-previous-snapshot-date', 'string'), ('snapshot-gap-days', 'integer'),
+    ('missing-workdays-between', 'integer'),
     ('time-basis', 'string'), ('business-status', 'string'), ('data-status', 'string'),
     ('queried-at-local', 'string'),
 ] + [(x, 'integer') for x in [
@@ -34,20 +46,41 @@ MONITOR_FIELDS = [
 ]]
 
 
-def pair_dates_cte(country_pred='country_code=:country_code'):
+def pair_dates_cte():
     return f"""pair_dates AS (
  SELECT max(snapshot_date) AS previous_snapshot_date,
  toInt64(count()>0) AS previous_exists
  FROM (SELECT DISTINCT snapshot_date FROM past_due.vendor_past_due_daily
- WHERE {country_pred}
+ WHERE country_code=:country_code
  AND snapshot_date < {TODAY_PST}
  AND (:calendar_mode='CALENDAR_DAYS'
  OR (:calendar_mode='WEEKDAYS' AND toDayOfWeek(snapshot_date)<=5))))"""
 
 
-def live_pair_ctes():
+def live_pair_ctes(requested=False):
     """Report pipeline with is_target flag so empty-P never mixes with live T."""
+    if requested:
+        selection = vendor_selection_cte()
+        chosen = """(:selection_mode='POSITIVE_TOP_N' AND contribution_numerator>0 AND contribution_rank<=:top_n)
+ OR (:selection_mode='TOP_N' AND contribution_rank<=:top_n)
+ OR (:selection_mode='VENDOR_SET' AND vendor_code IN (SELECT arrayJoin(requested_vendors) FROM vendor_selection))"""
+        selection_errors = """NOT (SELECT vendor_selection_valid FROM vendor_selection),'INVALID_VENDOR_SELECTION',
+ :selection_mode NOT IN ('POSITIVE_TOP_N','TOP_N','VENDOR_SET')
+ OR (:selection_mode='VENDOR_SET' AND (:top_n!=0 OR empty((SELECT requested_vendors FROM vendor_selection))))
+ OR (:selection_mode!='VENDOR_SET' AND (:top_n NOT BETWEEN 1 AND 100
+ OR notEmpty((SELECT requested_vendors FROM vendor_selection)))),'INVALID_SELECTION',
+ :page_after_ordinal<0 OR :page_size NOT BETWEEN 1 AND 199,'INVALID_PAGE',"""
+        vendor_error = ''
+    else:
+        selection = ''
+        chosen = """(:selection_mode='POSITIVE_TOP_N' AND contribution_numerator>0 AND contribution_rank<=:top_n)
+ OR (:selection_mode='SINGLE_VENDOR' AND vendor_code=:vendor_code)"""
+        selection_errors = """:selection_mode NOT IN ('POSITIVE_TOP_N','SINGLE_VENDOR') OR :top_n NOT BETWEEN 1 AND 10
+ OR (:selection_mode='POSITIVE_TOP_N' AND :vendor_code!=0)
+ OR (:selection_mode='SINGLE_VENDOR' AND (:top_n!=1 OR :vendor_code=0)),'INVALID_SELECTION',"""
+        vendor_error = ":selection_mode='SINGLE_VENDOR' AND selected_vendor_count=0,'VENDOR_NOT_FOUND',"
     return f"""WITH
+ {selection}
  {pair_dates_cte()},
  period_raw AS (
  SELECT toInt64(vendor_code) AS vendor_code,vendor_name,snapshot_date,
@@ -67,7 +100,6 @@ def live_pair_ctes():
  false,toInt64(1)
  FROM past_due.past_due_detail_view
  WHERE country_code=:country_code AND from_acct_no IS NOT NULL
- AND (SELECT previous_exists FROM pair_dates)=1
  GROUP BY country_code,from_acct_no,vendor_name,eta_code,source
  UNION ALL
  SELECT toInt64(0),'',{TARGET_SENTINEL},'','',toInt64(0),toInt64(0),true,toInt64(0)),
@@ -107,9 +139,7 @@ def live_pair_ctes():
  ranked AS (SELECT *,toInt64(dense_rank() OVER (ORDER BY is_control,contribution_numerator DESC,vendor_code)) AS contribution_rank,
  sumIf(greatest(contribution_numerator,toDecimal256(0,0)),dimension='metrics') OVER () AS positive_numerator
  FROM calculated),
- marked AS (SELECT *,NOT is_control AND (
- (:selection_mode='POSITIVE_TOP_N' AND contribution_numerator>0 AND contribution_rank<=:top_n)
- OR (:selection_mode='SINGLE_VENDOR' AND vendor_code=:vendor_code)) AS chosen
+ marked AS (SELECT *,NOT is_control AND ({chosen}) AS chosen
  FROM ranked),
  selected_metadata AS (SELECT *,
  toInt64(countIf(chosen AND dimension='metrics') OVER ()) AS selected_vendor_count,
@@ -117,13 +147,12 @@ def live_pair_ctes():
  {ratio("sumIf(greatest(contribution_numerator,toDecimal256(0,0)),chosen AND dimension='metrics') OVER ()",'positive_numerator')} AS selected_positive_coverage
  FROM marked),
  scoped AS (SELECT m.*,multiIf(
- (SELECT previous_exists FROM pair_dates)=0,'INSUFFICIENT_PREVIOUS',
- :selection_mode NOT IN ('POSITIVE_TOP_N','SINGLE_VENDOR') OR :top_n NOT BETWEEN 1 AND 10
- OR (:selection_mode='POSITIVE_TOP_N' AND :vendor_code!=0)
- OR (:selection_mode='SINGLE_VENDOR' AND (:top_n!=1 OR :vendor_code=0)),'INVALID_SELECTION',
  :calendar_mode NOT IN ('WEEKDAYS','CALENDAR_DAYS'),'INVALID_PAIR',
- invalid_facts>0,'DATA_ERROR',target_country_open<=0 OR previous_country_open<=0,'INVALID_DENOMINATOR',
- :selection_mode='SINGLE_VENDOR' AND selected_vendor_count=0,'VENDOR_NOT_FOUND','OK') AS scope_status
+ {selection_errors}
+ invalid_facts>0,'DATA_ERROR',
+ (SELECT previous_exists FROM pair_dates)=0,'INSUFFICIENT_PREVIOUS',
+ target_country_open=0,'NO_READABLE_ROWS',previous_country_open=0,'INVALID_DENOMINATOR',
+ {vendor_error}'OK') AS scope_status
  FROM selected_metadata m),
  bucket_ranked AS (SELECT *,target_count-previous_count AS bucket_delta,
  toInt64(row_number() OVER (PARTITION BY is_control,vendor_code,dimension ORDER BY is_bucket DESC,abs(bucket_delta) DESC,target_count DESC,eta_value)) AS display_rank
@@ -146,8 +175,8 @@ def live_pair_ctes():
  """
 
 
-def report_sql():
-    input_names = [n for n, _ in INPUTS]
+def report_sql(requested=False):
+    input_names = [n for n, _ in (REQUESTED_INPUTS[:-2] if requested else INPUTS)]
     core = {
         'scope-key': scope_key(input_names),
         'country-code': ':country_code',
@@ -197,15 +226,29 @@ def report_sql():
         'target-country-ratio': ratio('t.target_country_past_due', 't.target_country_open'),
         'previous-country-ratio': ratio('t.previous_country_past_due', 't.previous_country_open'),
     })
-    # When previous is missing, period_raw only has the control seed — still emit one CONTROL.
     output = sparse(LIVE_PAIR_FIELDS, vals) + ' FROM tagged t'
-    return (
-        live_pair_ctes() + ', report_rows AS (' + output + """)
+    base = live_pair_ctes(requested) + ', report_rows AS (' + output + ')'
+    if requested:
+        # Fingerprints bind the fact set across source reads, excluding the wall clock.
+        fields = ','.join(n.replace('-', '_') for n, _ in LIVE_PAIR_FIELDS
+                          if n not in ('queried-at-local', 'row-ordinal', 'expected-record-count'))
+        return base + f""",
+ numbered AS (SELECT * EXCEPT(expected_record_count,row_ordinal),
+ toInt64(count() OVER ()) AS expected_record_count,
+ toInt64(row_number() OVER (ORDER BY record_type!='COUNTRY_CONTROL',contribution_rank,vendor_code,record_type,dimension,display_rank,eta_value))-1 AS row_ordinal,
+ toString(groupBitXor(cityHash64(toJSONString(tuple({fields})))) OVER ()) AS result_fingerprint
+ FROM report_rows),
+ paged AS (SELECT * FROM numbered WHERE row_ordinal=0
+ OR (row_ordinal>:page_after_ordinal AND row_ordinal<=:page_after_ordinal+:page_size))
+ SELECT *,toInt64(count() OVER ()) AS page_record_count,
+ if(expected_record_count-1>:page_after_ordinal+:page_size,toInt64(:page_after_ordinal+:page_size),toInt64(0)) AS next_after_ordinal,
+ CAST(expected_record_count-1>:page_after_ordinal+:page_size AS Bool) AS has_more
+ FROM paged"""
+    return base + """
  SELECT * EXCEPT(expected_record_count,row_ordinal),
  toInt64(count() OVER ()) AS expected_record_count,
  toInt64(row_number() OVER (ORDER BY contribution_rank,vendor_code,record_type,dimension,display_rank,eta_value)) AS row_ordinal
  FROM report_rows"""
-    )
 
 
 def monitor_sql():
@@ -215,7 +258,8 @@ def monitor_sql():
  eligible_daily AS (
  SELECT country_code,snapshot_date,
  toInt64(sum(past_due_count)) AS past_due,
- toInt64(sum(total_open_count)) AS open_count
+ toInt64(sum(total_open_count)) AS open_count,
+ max(past_due_count<0 OR total_open_count<0 OR past_due_count>total_open_count) AS invalid_facts
  FROM past_due.vendor_past_due_daily
  WHERE snapshot_date < {TODAY_PST}
  AND (:calendar_mode='CALENDAR_DAYS'
@@ -226,7 +270,8 @@ def monitor_sql():
  FROM eligible_daily),
  previous_totals AS (
  SELECT country_code,snapshot_date AS previous_snapshot_date,
- past_due AS previous_past_due_count,open_count AS previous_open_count
+ past_due AS previous_past_due_count,open_count AS previous_open_count,
+ invalid_facts,toInt64(1) AS has_snapshot
  FROM ranked_daily WHERE newest_rank=1),
  live_totals AS (
  SELECT country_code,
@@ -244,7 +289,8 @@ def monitor_sql():
  joined AS (
  SELECT k.country_code AS country_code,
  p.previous_snapshot_date AS previous_snapshot_date_raw,
- toInt64(p.previous_snapshot_date > toDate('1970-01-01')) AS previous_exists,
+ toInt64(ifNull(p.has_snapshot,0)) AS previous_exists,
+ ifNull(p.invalid_facts,0) AS invalid_facts,
  toInt64(ifNull(p.previous_past_due_count,0)) AS previous_past_due_count,
  toInt64(ifNull(p.previous_open_count,0)) AS previous_open_count,
  toInt64(ifNull(l.target_past_due_count,0)) AS target_past_due_count,
@@ -254,20 +300,27 @@ def monitor_sql():
  LEFT JOIN live_totals l ON k.country_code=l.country_code),
  scored AS (
  SELECT country_code,
- if(previous_exists>0,toString(previous_snapshot_date_raw),{TARGET_SENTINEL_STR}) AS previous_snapshot_date,
+ if(previous_exists>0,toString(ifNull(previous_snapshot_date_raw,{TARGET_SENTINEL})),{TARGET_SENTINEL_STR}) AS previous_snapshot_date,
+ addDays({TODAY_PST},-multiIf(:calendar_mode='CALENDAR_DAYS',1,
+ toDayOfWeek({TODAY_PST})=1,3,toDayOfWeek({TODAY_PST})=7,2,1)) AS expected_previous_date,
+ if(previous_exists>0,dateDiff('day',previous_snapshot_date_raw,{TODAY_PST}),NULL) AS snapshot_gap_days,
+ if(previous_exists>0 AND :calendar_mode='WEEKDAYS',
+    {workdays('ifNull(previous_snapshot_date_raw,expected_previous_date)', 'expected_previous_date')},NULL) AS missing_workdays_between,
  :calendar_mode AS calendar_mode,
  'LIVE_PAIR' AS time_basis,
  {CAPTURE_LOCAL} AS queried_at_local,
  target_past_due_count,previous_past_due_count,target_open_count,previous_open_count,
- multiIf(previous_exists=0,'INSUFFICIENT',
- target_open_count<0 OR target_past_due_count<0 OR target_past_due_count>target_open_count
+ multiIf(:calendar_mode NOT IN ('WEEKDAYS','CALENDAR_DAYS'),'INVALID_PAIR',
+ invalid_facts>0 OR target_open_count<0 OR target_past_due_count<0 OR target_past_due_count>target_open_count
  OR previous_open_count<0 OR previous_past_due_count<0 OR previous_past_due_count>previous_open_count,
- 'DATA_ERROR','OK') AS data_status,
+ 'DATA_ERROR',previous_exists=0,'INSUFFICIENT',target_open_count=0,'NO_READABLE_ROWS',
+ previous_open_count=0,'INVALID_DENOMINATOR','OK') AS data_status,
  {ratio('target_past_due_count','target_open_count')} AS target_past_due_ratio,
  {ratio('previous_past_due_count','previous_open_count')} AS previous_past_due_ratio
  FROM joined),
  metrics AS (
- SELECT country_code,previous_snapshot_date,calendar_mode,time_basis,queried_at_local,
+ SELECT country_code,previous_snapshot_date,toString(expected_previous_date) AS expected_previous_snapshot_date,
+ snapshot_gap_days,missing_workdays_between,calendar_mode,time_basis,queried_at_local,
  target_past_due_count,previous_past_due_count,target_open_count,previous_open_count,
  data_status,target_past_due_ratio,previous_past_due_ratio,
  target_past_due_ratio-previous_past_due_ratio AS percentage_point_change,
@@ -302,6 +355,17 @@ def add_live_pair_report(doc):
     doc[':vocabulary'][':attributes'][K(':' + CHILD + '/time-basis')][K(':attribute/description')] = (
         'Always LIVE_PAIR for this capability.')
 
+    requested_id = [name for name, _ in REQUESTED_INPUTS]
+    add_entity(doc, REQUESTED_PARENT, REQUESTED_INPUTS, requested_id)
+    requested_fields = LIVE_PAIR_FIELDS + PAGE_FIELDS
+    add_entity(doc, REQUESTED_CHILD, requested_fields,
+               ['scope-key', 'country-code', 'vendor-code', 'record-type', 'dimension', 'row-kind', 'eta-value'])
+    add_collection(doc, REQUESTED_PARENT, 'rows', REQUESTED_CHILD, requested_fields,
+                   requested_id, report_sql(requested=True))
+    doc[':execution'][':resolvers'][REQUESTED_RID][K(':description')] = (
+        'Paged LIVE_PAIR reports supporting all-sign Top N and exact Vendor sets. '
+        'COUNTRY_CONTROL repeats on every page; match the fingerprint and unique ordinals.')
+
     add_entity(doc, MONITOR_PARENT, MONITOR_INPUTS, [n for n, _ in MONITOR_INPUTS])
     add_entity(doc, MONITOR_CHILD, MONITOR_FIELDS, ['country-code', 'calendar-mode'])
     # Collection name "countries" → resolver ..._countries
@@ -316,10 +380,17 @@ def add_live_pair_report(doc):
         'Per-Country LIVE_PAIR trigger metrics and statuses.')
     for name, description in {
         'time-basis': 'Always LIVE_PAIR.',
-        'data-status': 'OK / INSUFFICIENT / DATA_ERROR for live-vs-previous comparability.',
+        'data-status': 'OK, INSUFFICIENT, NO_READABLE_ROWS, INVALID_DENOMINATOR, DATA_ERROR or INVALID_PAIR.',
+        'expected-previous-snapshot-date': 'Previous date on the requested business calendar.',
+        'snapshot-gap-days': 'Calendar days from actual previous date to live business date; null without a baseline.',
+        'missing-workdays-between': 'Weekdays absent between actual and expected baseline dates; null for CALENDAR_DAYS or absent baseline.',
         'business-status': 'NORMAL / TRIGGERED / ZERO_BASELINE_INCREASE / NOT_EVALUABLE.',
         'previous-snapshot-date': 'Resolved previous WEEKDAYS snapshot; not meaningful when INSUFFICIENT.',
         'queried-at-local': 'Live T capture time in America/Los_Angeles.',
     }.items():
         doc[':vocabulary'][':attributes'][K(':' + MONITOR_CHILD + '/' + name)][K(':attribute/description')] = description
+    for name in ('snapshot-gap-days', 'missing-workdays-between'):
+        doc[':vocabulary'][':attributes'][K(':' + MONITOR_CHILD + '/' + name)][K(':attribute/nullable?')] = True
+    doc[':publication'][K(':release/version')] = '3.8.0'
+    doc[':publication'][K(':source/revision')] = 12
     return doc

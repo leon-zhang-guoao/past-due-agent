@@ -5,6 +5,9 @@
   :query [{:pastdue.live-pair-monitor-query/countries
     [:pastdue.live-pair-monitor-fact/country-code
      :pastdue.live-pair-monitor-fact/previous-snapshot-date
+     :pastdue.live-pair-monitor-fact/expected-previous-snapshot-date
+     :pastdue.live-pair-monitor-fact/snapshot-gap-days
+     :pastdue.live-pair-monitor-fact/missing-workdays-between
      :pastdue.live-pair-monitor-fact/calendar-mode
      :pastdue.live-pair-monitor-fact/time-basis
      :pastdue.live-pair-monitor-fact/queried-at-local

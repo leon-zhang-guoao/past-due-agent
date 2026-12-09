@@ -1,0 +1,65 @@
+; LIVE_PAIR on-demand Top N. For an exact set use VENDOR_SET, top-n 0 and vendor-codes-json.
+{:entity {:pastdue.live-pair-requested-report-query/country-code "CA"
+    :pastdue.live-pair-requested-report-query/calendar-mode "WEEKDAYS"
+    :pastdue.live-pair-requested-report-query/selection-mode "TOP_N"
+    :pastdue.live-pair-requested-report-query/top-n 10
+    :pastdue.live-pair-requested-report-query/vendor-codes-json "[]"
+    :pastdue.live-pair-requested-report-query/page-after-ordinal 0
+    :pastdue.live-pair-requested-report-query/page-size 50}
+  :query [{:pastdue.live-pair-requested-report-query/rows
+    [:pastdue.live-pair-requested-report-fact/scope-key
+     :pastdue.live-pair-requested-report-fact/record-type
+     :pastdue.live-pair-requested-report-fact/country-code
+     :pastdue.live-pair-requested-report-fact/vendor-code
+     :pastdue.live-pair-requested-report-fact/target-snapshot-date
+     :pastdue.live-pair-requested-report-fact/previous-snapshot-date
+     :pastdue.live-pair-requested-report-fact/calendar-mode
+     :pastdue.live-pair-requested-report-fact/time-basis
+     :pastdue.live-pair-requested-report-fact/vendor-name
+     :pastdue.live-pair-requested-report-fact/dimension
+     :pastdue.live-pair-requested-report-fact/eta-value
+     :pastdue.live-pair-requested-report-fact/row-kind
+     :pastdue.live-pair-requested-report-fact/scope-status
+     :pastdue.live-pair-requested-report-fact/metric-version
+     :pastdue.live-pair-requested-report-fact/selection-mode
+     :pastdue.live-pair-requested-report-fact/target-past-due-count
+     :pastdue.live-pair-requested-report-fact/previous-past-due-count
+     :pastdue.live-pair-requested-report-fact/past-due-count-change
+     :pastdue.live-pair-requested-report-fact/target-open-count
+     :pastdue.live-pair-requested-report-fact/previous-open-count
+     :pastdue.live-pair-requested-report-fact/target-country-open
+     :pastdue.live-pair-requested-report-fact/previous-country-open
+     :pastdue.live-pair-requested-report-fact/contribution-rank
+     :pastdue.live-pair-requested-report-fact/selected-vendor-count
+     :pastdue.live-pair-requested-report-fact/target-vendor-ratio
+     :pastdue.live-pair-requested-report-fact/previous-vendor-ratio
+     :pastdue.live-pair-requested-report-fact/target-country-contribution
+     :pastdue.live-pair-requested-report-fact/previous-country-contribution
+     :pastdue.live-pair-requested-report-fact/delta-country-contribution
+     :pastdue.live-pair-requested-report-fact/positive-contribution-share
+     :pastdue.live-pair-requested-report-fact/selected-positive-coverage
+     :pastdue.live-pair-requested-report-fact/display-rank
+     :pastdue.live-pair-requested-report-fact/expected-bucket-count
+     :pastdue.live-pair-requested-report-fact/other-bucket-count
+     :pastdue.live-pair-requested-report-fact/increase-total
+     :pastdue.live-pair-requested-report-fact/decrease-total
+     :pastdue.live-pair-requested-report-fact/net-change
+     :pastdue.live-pair-requested-report-fact/previous-total
+     :pastdue.live-pair-requested-report-fact/target-total
+     :pastdue.live-pair-requested-report-fact/previous-expected-total
+     :pastdue.live-pair-requested-report-fact/target-expected-total
+     :pastdue.live-pair-requested-report-fact/expected-record-count
+     :pastdue.live-pair-requested-report-fact/row-ordinal
+     :pastdue.live-pair-requested-report-fact/counts-match
+     :pastdue.live-pair-requested-report-fact/required
+     :pastdue.live-pair-requested-report-fact/past-due-count-relative-change
+     :pastdue.live-pair-requested-report-fact/business-timezone
+     :pastdue.live-pair-requested-report-fact/queried-at-local
+     :pastdue.live-pair-requested-report-fact/target-country-past-due-count
+     :pastdue.live-pair-requested-report-fact/previous-country-past-due-count
+     :pastdue.live-pair-requested-report-fact/target-country-ratio
+     :pastdue.live-pair-requested-report-fact/previous-country-ratio
+     :pastdue.live-pair-requested-report-fact/page-record-count
+     :pastdue.live-pair-requested-report-fact/next-after-ordinal
+     :pastdue.live-pair-requested-report-fact/has-more
+     :pastdue.live-pair-requested-report-fact/result-fingerprint]}]}

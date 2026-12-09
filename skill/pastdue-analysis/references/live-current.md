@@ -1,7 +1,7 @@
-# Live overview and Vendor analysis — 3.7.2
+# Live overview and Vendor analysis
 
-Read for “目前／当前／今日 past due 情况”, a Vendor's situation, or a list of
-Vendor names/codes without a historical comparison. These questions use readable
+Read for a current overview, a Vendor number lookup, or a Vendor's situation
+without a historical comparison. These questions use readable
 `past_due_detail_view` state, time-basis=CURRENT. Explicit historical dates,
 comparison, alert monitoring, TEST and completed-period report presets retain
 report-planning.md. An inherited explicit period remains unless the user changes it.
@@ -12,7 +12,7 @@ report-planning.md. An inherited explicit period remains unless the user changes
 |---|---|---|
 | General current situation | `pastdue.live-overview-query/rows`, exact Country, top-n=5; default Countries US and CA separately | Country Open, PD, PD/Open, capture time; current leading Vendors and concentration, limitations |
 | Known Country + one or many numeric codes | `pastdue.current-v2-query/rows` once per Country/set, pages as needed | Requested Vendor metrics; composition and interpretation for an analysis question |
-| Names, mixed names/codes, or codes without known Country | `pastdue.vendor-identity-query/rows` in batches → group unique MATCHED Country+codes → current-v2 | Requested metrics; preserve original-token mapping and list ambiguous/unmatched items |
+| Names, mixed names/codes, or codes without known Country | [Identity and membership](#identity-and-membership) | Names and numbers for identity-only requests, or a batch of verified Vendor codes for metrics |
 | Ranking, ETA selection filters, comparisons, trends | Existing explore-v3 / report interfaces by semantics | Preserve requested population, denominator, period and display scope |
 
 Use [live-overview-query.eql](live-overview-query.eql),
@@ -31,7 +31,7 @@ read that section once; repeated overlapping reads add no capability or facts.
 - Identity query countries-json is the explicit/inherited authorized search scope;
   otherwise `["US","CA"]`, disclosed as the default scope. Names are exact after
   trim and ASCII case normalization (non-ASCII letters retain their case).
-  Preserve punctuation; short names/aliases are not silently expanded.
+  Preserve punctuation for exact lookup.
 - `vendor-codes-json` is numeric positive Int64 values, names are JSON strings.
   Either array may be empty; both empty is INVALID_VENDOR_SELECTION, never all.
   Distinct trimmed tokens are preserved; case variants may produce separate
@@ -48,6 +48,9 @@ read that section once; repeated overlapping reads add no capability or facts.
 - No match means no readable CURRENT match in this search scope. It proves
   neither nonexistence nor zero Open/PD. A historical-only Vendor may not resolve
   by current name; explicit codes remain usable for historical reports.
+- For exact name misses and explicit group searches, follow
+  [Vendor name search](vendor-name-search.md). Those candidates can feed the
+  CURRENT set query here once selected.
 - Large lists: split only to fit actual EQL8KB/result limits; keep an original
   token ledger and union all chunks. More than10 Vendors is valid. Prefer sets
   over per-Vendor calls. A chunk is transport, never Top N or a change of scope.
@@ -123,11 +126,10 @@ precise missing measurement and blocker rather than another speculative execute.
 Capture time is query time in America/Los_Angeles, not source refresh time. Live
 latency and freshness require deployment validation; the source may itself lag.
 
-For small results fitting one source page, expected source work is two overview
-queries for default US/CA; one current-set query per known Country; or one batch
-identity query plus one current-set query per resolved Country. These are planning
-expectations, not caps: source pagination, retained reads and genuine recovery are
-counted separately. Every next call names a still-missing fact or supported
+For small results fitting one source page, expect two overview queries for
+default US/CA or one current-set query per known Country. Batch exact identity
+requests and keep candidate search scoped to the unresolved name inputs or
+explicit group selection. Every next call names a still-missing fact or supported
 correction. Deliver when requested measurements and coverage are complete.
 
 ## Capability availability

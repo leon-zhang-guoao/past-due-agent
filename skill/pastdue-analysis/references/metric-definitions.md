@@ -144,7 +144,6 @@ these scopes. Capture time is query time, not source refresh/ETL time.
 
 DAILY/TEST/manual daily defaults compare **T = snapshot-isomorphic live detail**
 (`from_acct_no IS NOT NULL`, same grain as NiFi INSERT) to **P = previous WEEKDAYS
-snapshot**. Not a PAIR of two completed dates. Display
-`previous-snapshot-date → live(queried-at-local)`; sentinel `target-snapshot-date`
-`1970-01-01` is not a business T. Trigger formulas unchanged (relative ≥0.10 /
-zero-baseline). See live-pair-report.md.
+snapshot**. The trigger uses the relative increase ≥0.10 or a rise from a zero
+baseline. See [live-pair-report.md](live-pair-report.md) for report selection and
+[report-format.md](report-format.md) for display.

@@ -37,7 +37,7 @@ class ReleaseTooling(unittest.TestCase):
         output = '.......\nRan 7 tests in 1.0s\n\nOK\n'
         return dict(kind='LOCAL_SYNTHETIC_SQL_NOT_DEPLOYED_JDBC',status='PASS',exit_code=0,
                     graph_sha256=release.sha((self.root/'atlas/charts/pastdue.edn').read_bytes()),
-                    script_sha256=release.sha((self.root/'scripts/test_sql_fixtures.py').read_bytes()),
+                    script_sha256=release.sql_test_digest(self.root),
                     output=output,output_sha256=release.sha(output.encode()),tests_run=7)
 
     def test_both_archives_and_not_run_manifest(self):
@@ -47,6 +47,7 @@ class ReleaseTooling(unittest.TestCase):
         for name in (f'pastdue-agent-v{release.VERSION}.zip',f'pastdue-analysis-skill-v{release.VERSION}.zip'):
             with zipfile.ZipFile(self.root/'releases'/name) as z:
                 self.assertIn(release.MANIFEST_PATH,z.namelist())
+                self.assertIn(release.SKILL + 'references/live-pair-requested-report-query.eql', z.namelist())
                 for required in ('references/sub-agent-contract.md', 'references/business-storyteller.md',
                                  'scripts/verify_artifact.py'):
                     self.assertIn(release.HTML_SKILL + required, z.namelist())
@@ -54,6 +55,11 @@ class ReleaseTooling(unittest.TestCase):
                 self.assertTrue(all(not p.endswith('.py') or p.startswith(release.HTML_SKILL+'scripts/') for p in z.namelist()))
                 if 'skill-' in name:
                     self.assertTrue(all(p.startswith((release.SKILL,release.HTML_SKILL)) for p in z.namelist()))
+        with zipfile.ZipFile(self.root / release.ANALYSIS_UPLOAD) as z:
+            for ref in ('live-pair-requested-report-query.eql', 'vendor-name-search.md',
+                        'vendor-name-search-query.eql'):
+                entry = f'pastdue-analysis/references/{ref}'
+                self.assertEqual(z.read(entry), (self.root / 'skill' / entry).read_bytes())
 
     def test_allowlist_and_credentials(self):
         for name in ['chat.md','test-run/x.html','runtime/x.py','skill/pastdue-analysis/scripts/x.py',

@@ -16,15 +16,17 @@ from edn_io import read, loads, dumps, K
 from run_golden_eval import run_checks
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '3.7.2'
+VERSION = '3.9.0'
 SKILL = 'skill/pastdue-analysis/'
 HTML_SKILL = 'skill/pastdue-html-report/'
 MANIFEST_PATH = SKILL + 'references/release-manifest.edn'
 MANIFEST = ROOT / MANIFEST_PATH
 ARCHIVE = ROOT / f'releases/pastdue-agent-v{VERSION}.zip'
 SKILL_ARCHIVE = ROOT / f'releases/pastdue-analysis-skill-v{VERSION}.zip'
+ANALYSIS_UPLOAD = Path('skill/pastdue-analysis.zip')
 ROLLBACK = ROOT / 'releases/pre-v3.1-rollback.zip'
 BASELINE = ROOT / 'tests/fixtures/baseline-v3.1.json'
+SQL_TESTS = ('test_sql_fixtures', 'test_live_pair_report', 'test_vendor_name_search')
 ROOT_FILES = {'agent/SYSTEM_PROMPT.md', 'agent/INVOCATION_EXAMPLES.md',
               'atlas/charts/pastdue.edn', 'atlas/sources.edn', 'README.md',
               'ACCEPTANCE_TESTS.md', 'DESIGN.md', 'AGENT_SKILL_EDN_DESIGN.md',
@@ -51,7 +53,9 @@ REF_NAMES = {'atlas-query-playbook.md', 'completion-contract.md', 'current-conte
              'report-planning.md', 'report-v2-query.eql', 'current-v2-query.eql',
              'report-page-read.sql', 'current-page-read.sql', 'report-eta-read.sql', 'live-current.md', 'live-overview-query.eql',
              'vendor-identity-query.eql', 'current-metrics-read.sql', 'current-buckets-read.sql',
-             'live-pair-report.md', 'live-pair-report-query.eql', 'live-pair-monitor-query.eql'}
+             'live-pair-report.md', 'live-pair-report-query.eql', 'live-pair-monitor-query.eql',
+             'live-pair-requested-report-query.eql', 'vendor-name-search.md',
+             'vendor-name-search-query.eql'}
 HTML_REF_NAMES = {'payload-contract.md', 'html-shell.md', 'acceptance-checklist.md',
                   'sample-payload.json', 'sub-agent-contract.md', 'business-storyteller.md'}
 HTML_SCRIPT_NAMES = {'payload_gate.py', 'render_ops_shell.py', 'verify_artifact.py'}
@@ -64,6 +68,8 @@ REQUIRED_RESOLVERS = {
     'pastdue_v3_explore_v3_query_rows',
     'pastdue_v3_live_pair_report_query_rows',
     'pastdue_v3_live_pair_monitor_query_countries',
+    'pastdue_v3_live_pair_requested_report_query_rows',
+    'pastdue_v3_vendor_name_search_query_rows',
 }
 SECRET = re.compile(r'oat_v1\.|Authorization\s*:\s*Bearer\s+\S+|'
                     r'jdbc:clickhouse://(?!\$)|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY|'
@@ -132,20 +138,25 @@ def source_hashes(root=ROOT):
     return {str(p.relative_to(root)): sha(p.read_bytes()) for p in paths if not p.is_symlink()}
 
 
+def sql_test_digest(root):
+    return sha(b'\0'.join((root / 'scripts' / f'{module}.py').read_bytes() for module in SQL_TESTS))
+
+
 def record_sql_test(path, python, root=ROOT):
-    script = root / 'scripts/test_sql_fixtures.py'
+    command = [python, '-B', '-m', 'unittest', *SQL_TESTS]
+    suite_hash = sql_test_digest(root)
     before = sha((root / 'atlas/charts/pastdue.edn').read_bytes())
-    proc = subprocess.run([python, '-B', str(script)], cwd=root, capture_output=True, text=True)
+    proc = subprocess.run(command, cwd=root / 'scripts', capture_output=True, text=True)
     output = proc.stdout + proc.stderr
     # A skipped/missing engine is NOT successful execution evidence.
     executed = re.search(r'Ran (\d+) tests?', output)
     passed = proc.returncode == 0 and executed and int(executed[1]) > 0 and not re.search(r'\bskipped\b', output, re.I)
     receipt = dict(kind='LOCAL_SYNTHETIC_SQL_NOT_DEPLOYED_JDBC', status='PASS' if passed else 'FAIL',
                    exit_code=proc.returncode, graph_sha256=before,
-                   script_sha256=sha(script.read_bytes()), command=[python, '-B', 'scripts/test_sql_fixtures.py'],
+                   script_sha256=suite_hash, command=command,
                    output=output, output_sha256=sha(output.encode()),
                    tests_run=int(executed[1]) if executed else 0)
-    if before != sha((root / 'atlas/charts/pastdue.edn').read_bytes()):
+    if before != sha((root / 'atlas/charts/pastdue.edn').read_bytes()) or suite_hash != sql_test_digest(root):
         receipt['status'] = 'FAIL'
     path.write_text(json.dumps(receipt, indent=2) + '\n')
     print(output, end='')
@@ -161,7 +172,7 @@ def validate_sql_receipt(receipt, root=ROOT):
         raise ValueError('Not a local synthetic SQL receipt')
     if receipt['graph_sha256'] != sha((root / 'atlas/charts/pastdue.edn').read_bytes()):
         raise ValueError('SQL receipt graph drift')
-    if receipt['script_sha256'] != sha((root / 'scripts/test_sql_fixtures.py').read_bytes()):
+    if receipt['script_sha256'] != sql_test_digest(root):
         raise ValueError('SQL receipt script drift')
     if receipt['output_sha256'] != sha(receipt['output'].encode()):
         raise ValueError('SQL receipt log digest mismatch')
@@ -226,7 +237,8 @@ def _manifest(full, skill, offline, sql, inputs, doc, baseline):
         ':additive-capabilities': {rid: doc[':execution'][':resolvers'][rid][':input'] for rid in
                                    ('pastdue_v3_explore_v2_query_rows','pastdue_v3_explore_v3_query_rows',
                                     'pastdue_v3_report_v2_query_rows','pastdue_v3_current_v2_query_rows',
-                                    'pastdue_v3_live_overview_query_rows','pastdue_v3_vendor_identity_query_rows')},
+                                    'pastdue_v3_live_overview_query_rows','pastdue_v3_vendor_identity_query_rows',
+                                    'pastdue_v3_vendor_name_search_query_rows')},
         ':optional-current-context': 'Discover existing Owner/contact/PO APIs only when requested',
         ':offline-contracts': offline['status'], ':skill-structure': next((c['status'] for c in offline['checks'] if c['name'] == 'validate_bundle.py'), 'NOT_RUN'),
         ':local-clickhouse-sql': sql['status'] if sql else 'NOT_RUN',
@@ -237,7 +249,7 @@ def _manifest(full, skill, offline, sql, inputs, doc, baseline):
         ':artifact-input-sha256': inputs,
         ':agent-contract-version': VERSION,
         ':recommended-atlas-publication': doc[':publication'][':release/version'],
-        ':atlas-compatibility': 'Graph3.7.2/revision11 preserves rev10 current-v2 fix and changes only identity CONTROL UNION projection versus rev10. Native22.8 synthetic compatibility is recorded separately; deployed JDBC/permissions/latency/Agent acceptance NOT_RUN. Existing report paths and optional wide reads preserved. Legacy current-analysis5s timeout and explore-v3 native22.8 JOIN defect remain unresolved; neither is a verified fallback.',
+        ':atlas-compatibility': 'Graph 3.9.0 revision 13 adds readable CURRENT Vendor name candidates to the 3.8 report and metrics contract. Native 22.8 and deployed JDBC/permissions/latency/Agent acceptance require separate evidence.',
         ':source-report-page-default': 1000,
         ':compatible-metric-version': '3.1.0',
         ':manifest-self-hash': 'excluded-to-avoid-recursion',
@@ -248,20 +260,21 @@ def _manifest(full, skill, offline, sql, inputs, doc, baseline):
     return {K(k): v for k,v in manifest.items()}
 
 
-def check_archive(path, hashes, manifest_bytes):
+def check_archive(path, hashes, manifest_bytes, strip_prefix=''):
     with zipfile.ZipFile(path) as z:
         names = z.namelist()
-        expected = set(hashes) | {MANIFEST_PATH}
+        manifest_name = MANIFEST_PATH.removeprefix(strip_prefix)
+        expected = {name.removeprefix(strip_prefix) for name in hashes} | {manifest_name}
         if len(names) != len(set(names)) or set(names) != expected:
             raise ValueError(str(path) + ': archive closure/duplicate path failure')
-        payload = {name: z.read(name) for name in hashes}
+        payload = {name: z.read(name.removeprefix(strip_prefix)) for name in hashes}
         errors = inspect_payload(payload)
         if errors:
             raise ValueError('; '.join(errors))
         for name, data in payload.items():
             if sha(data) != hashes[name]:
                 raise ValueError(str(path) + ': archive digest mismatch ' + name)
-        if z.read(MANIFEST_PATH) != manifest_bytes:
+        if z.read(manifest_name) != manifest_bytes:
             raise ValueError(str(path) + ': manifest mismatch')
 
 
@@ -293,6 +306,8 @@ def check_release(root=ROOT):
             raise ValueError('Unsupported live acceptance claim')
     check_archive(root / f'releases/pastdue-agent-v{VERSION}.zip', m[':sha256'], mpath.read_bytes())
     check_archive(root / f'releases/pastdue-analysis-skill-v{VERSION}.zip', m[':skill-sha256'], mpath.read_bytes())
+    upload_hashes = {name: digest for name, digest in m[':skill-sha256'].items() if name.startswith(SKILL)}
+    check_archive(root / ANALYSIS_UPLOAD, upload_hashes, mpath.read_bytes(), strip_prefix='skill/')
     return m
 
 
@@ -329,13 +344,16 @@ def build(root=ROOT, sql_receipt=None, package_only=False):
     for name, data in [(f'pastdue-agent-v{VERSION}.zip', payload),
                        (f'pastdue-analysis-skill-v{VERSION}.zip', skill)]:
         zip_write(root / 'releases' / name, dict(data, **{MANIFEST_PATH: manifest_bytes}))
+    upload = {name.removeprefix('skill/'): data for name, data in skill.items() if name.startswith(SKILL)}
+    upload[MANIFEST_PATH.removeprefix('skill/')] = manifest_bytes
+    zip_write(root / ANALYSIS_UPLOAD, upload)
     check_release(root)
     return manifest
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--check', action='store_true', help='verify both ZIPs, receipts, hashes and allowlist')
+    parser.add_argument('--check', action='store_true', help='verify release and upload ZIPs, receipts, hashes and allowlist')
     parser.add_argument('--package-only', action='store_true', help='package without executing offline tests; all unexecuted validation stays NOT_RUN')
     parser.add_argument('--sql-receipt', type=Path, help='validated graph-bound local SQL receipt (otherwise NOT_RUN)')
     parser.add_argument('--record-sql-test', type=Path, help='run synthetic SQL tests and save actual JSON receipt; no packaging')

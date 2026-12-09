@@ -38,6 +38,22 @@ Do not substitute offline suites or model PASS for actual acceptance.
 - Code=US joint evidence in CA and US; narrative follows ranking, no technical column.
 - Chinese/English same modules/columns/dates/facts, appropriate request language;
   one fixed scope repeat to observe variability, no deterministic-rendering claim.
+- In a new session and after a Chinese turn, run `start test` with Atlas success
+  and failure. Check all generated copy, including the error and HTML offer, is
+  English. Run `开始测试` after an English turn and verify the reverse. Check an
+  explicit language request overrides the message language. Preserve literal
+  Vendor names and diagnostic identifiers.
+- LIVE_PAIR Markdown and HTML show the actual prior snapshot and live capture
+  in the resolved language. Check Monday, a missed weekday, missing baseline,
+  no readable live data, and exact-set and all-sign Top N report pagination.
+- Search CURRENT Vendor names using different suppliers, including a short brand,
+  a partial name with a qualifier, and an explicit group with an exact legal-name
+  match. Check Country scope, deduplication, follow-up selection, and the user's
+  reply language. Compare selected Vendor metrics and ETA Code counts with the
+  same numeric codes. A spelling suggestion needs confirmation before any metrics
+  call. Confirm exact names, known codes, daily and historical requests use their
+  existing routes. Verify partial-name lookup on the deployed ClickHouse version
+  and account for latency and permissions.
 - Monday/Tuesday run, Friday→Monday snapshot, DST, missing weekday, stale warnings.
 - Daily nontrigger metrics only; TEST forces eligible work with true business status;
   history events-only vs latest-event full; explicit historical pair vs nearest pair.

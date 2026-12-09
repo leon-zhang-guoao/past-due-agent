@@ -1,0 +1,56 @@
+{:contract {:contract/family "atlas-semantic"
+            :contract/version "2.0.0"}
+ :workspace {:workspace/id "support-dev"}
+ :graph {:graph/id "support"
+         :graph/label "Support cases"
+         :graph/exposure :restricted
+         :graph/entities ["support.case"]
+         :graph/resolvers ["case-by-id"]
+         :graph/operations []
+         :graph/terms []
+         :graph/dependencies []
+         :graph/query-examples [{:example/id "case-by-id"
+                                 :example/title "Read a case title"
+                                 :example/description "Look up a known case ID in the synthetic fixture."
+                                 :example/eql "[:support.case/title]"
+                                 :example/entity {:support.case/id 42}
+                                 :example/parameters {}
+                                 :example/requires #{:connector/sql}
+                                 :example/expected {:result/cardinality :one
+                                                    :result/fields [:support.case/title]}}]}
+ :vocabulary {:entities {"support.case" {:entity/label "Case"
+                                        :entity/description "A support case identified by its numeric case ID."
+                                        :entity/identity [:support.case/id]
+                                        :entity/attributes [:support.case/id :support.case/title]}}
+              :attributes {:support.case/id {:attribute/label "Case ID"
+                                             :attribute/type :integer
+                                             :attribute/nullable? false}
+                           :support.case/title {:attribute/label "Title"
+                                                :attribute/type :string
+                                                :attribute/nullable? false}}}
+ :execution {:resolvers {"case-by-id" {:label "Case by ID"
+                                       :description "Return the title of one case, when present."
+                                       :effect :read
+                                       :result/cardinality :one
+                                       :input [:support.case/id]
+                                       :output [:support.case/title]}}
+             :operations {}
+             :sources {"support-db" {:source/kind "sql" :source/effects #{:read}}}
+             :bindings {"case-by-id-sql" {:binding/for [:resolver "case-by-id"]
+                                           :binding/source "support-db"
+                                           :binding/effect :read
+                                           :binding/implementation {:query "SELECT title FROM cases WHERE id = :id"}
+                                           :binding/input-map {:support.case/id "id"}
+                                           :binding/output-map {:support.case/title "title"}}}
+             :selection {[:resolver "case-by-id"] "case-by-id-sql"}}
+ :ownership {:entities {"support.case" "support"}
+             :resolvers {"case-by-id" "support"}
+             :operations {}
+             :terms {}}
+ :publication {:release/version "1.0.0"
+               :source/revision 1
+               :required-capabilities #{:semantic/core-v1
+                                        :connector/sql
+                                        :graph/single-owner-v1
+                                        :deployment/source-slot-v1
+                                        :artifact/embedded-closure-v1}}}

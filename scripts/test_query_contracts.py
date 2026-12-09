@@ -45,7 +45,7 @@ class QueryContracts(unittest.TestCase):
             self.assertEqual({a.rsplit('/',1)[1] for a in b.flatten_output(r[':output']) if not a.endswith('/rows')},{n for n,_ in fields})
             entity=self.doc[':vocabulary'][':entities']['pastdue.'+prefix+'-fact']
             self.assertIn(':pastdue.'+prefix+'-fact/scope-key',entity[':entity/identity'])
-        self.assertEqual(self.doc[':publication'][':release/version'],'3.7.2')
+        self.assertEqual(self.doc[':publication'][':release/version'],'3.9.0')
 
     def test_additive_explore_preserves_existing_interfaces(self):
         from build_explore_v2 import add_explore_v2, INPUTS, FIELDS
@@ -64,8 +64,22 @@ class QueryContracts(unittest.TestCase):
     def test_no_existing_metric_changes_against_committed_baseline(self):
         import subprocess
         baseline=loads(subprocess.check_output(['git','show','HEAD:atlas/charts/pastdue.edn'],cwd=b.ROOT,text=True))
+        from build_live_pair_report import RID, MONITOR_RID, report_sql, monitor_sql
+        live_pair_sql = {RID: report_sql, MONITOR_RID: monitor_sql}
         for section in (':resolvers',':bindings'):
             for name,value in baseline[':execution'][section].items():
+                if section == ':resolvers' and name in live_pair_sql:
+                    resolver = self.doc[':execution'][section][name]
+                    self.assertEqual(resolver[':input'], value[':input'])
+                    self.assertLessEqual(b.flatten_output(value[':output']), b.flatten_output(resolver[':output']))
+                    continue
+                if section == ':bindings' and name.removesuffix('-sql') in live_pair_sql:
+                    binding = self.doc[':execution'][section][name]
+                    self.assertEqual(binding[':binding/input-map'], value[':binding/input-map'])
+                    self.assertLessEqual(value[':binding/output-map'].items(), binding[':binding/output-map'].items())
+                    self.assertEqual(binding[':binding/implementation'][':query'],
+                                     live_pair_sql[name.removesuffix('-sql')]())
+                    continue
                 if section==':bindings' and name in (
                     'pastdue_v3_report_v2_query_rows-sql','pastdue_v3_current_v2_query_rows-sql'):
                     value=copy.deepcopy(value)

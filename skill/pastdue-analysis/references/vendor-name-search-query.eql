@@ -1,0 +1,23 @@
+{:entity {:pastdue.vendor-name-search-query/countries-json "[\"CA\"]"
+    :pastdue.vendor-name-search-query/vendor-names-json "[\"Acme Commercial\"]"
+    :pastdue.vendor-name-search-query/search-mode "WORDS"
+    :pastdue.vendor-name-search-query/page-after-ordinal 0
+    :pastdue.vendor-name-search-query/page-size 50}
+ :query [{:pastdue.vendor-name-search-query/rows
+   [:pastdue.vendor-name-search-fact/scope-key
+    :pastdue.vendor-name-search-fact/record-type
+    :pastdue.vendor-name-search-fact/scope-status
+    :pastdue.vendor-name-search-fact/requested-token
+    :pastdue.vendor-name-search-fact/country-code
+    :pastdue.vendor-name-search-fact/vendor-code
+    :pastdue.vendor-name-search-fact/vendor-name
+    :pastdue.vendor-name-search-fact/match-kind
+    :pastdue.vendor-name-search-fact/candidate-count
+    :pastdue.vendor-name-search-fact/requested-input-count
+    :pastdue.vendor-name-search-fact/expected-record-count
+    :pastdue.vendor-name-search-fact/row-ordinal
+    :pastdue.vendor-name-search-fact/page-record-count
+    :pastdue.vendor-name-search-fact/next-after-ordinal
+    :pastdue.vendor-name-search-fact/has-more
+    :pastdue.vendor-name-search-fact/result-fingerprint
+    :pastdue.vendor-name-search-fact/queried-at-local]}]}

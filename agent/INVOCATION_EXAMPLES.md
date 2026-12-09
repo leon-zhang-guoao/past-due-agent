@@ -7,8 +7,8 @@ modify only changed scope fields. See interactive-planning.md and explore-v2.md.
 
 | Request | Route / resolved intent |
 |---|---|
-| start daily monitor | Monitor, then structured full-Vendor report for real US/CA triggers only; English |
-| start test | Force applicable structured full-Vendor report; real trigger unchanged; fully English |
+| start daily monitor | LIVE_PAIR monitor, then Vendor drilldown for eligible US/CA triggers; English |
+| start test | LIVE_PAIR test with actual trigger status; English even after a Chinese turn or a failed tool call |
 | 开始测试 | Same test preset, fully Chinese |
 | 开始测试，只测试 CA | One Country, all selected Vendors, Chinese |
 | start test for snapshot 2026-10-26 | Explicit completed target; previous available weekday; English |
@@ -22,6 +22,8 @@ modify only changed scope fields. See interactive-planning.md and explore-v2.md.
 | 过去一周触发事件，分析每国最近一次 | History then pinned report per selected Country/event |
 | 历史查询包含周末 | Explicit CALENDAR_DAYS, label it |
 | CA 过去一周按天看逾期率 | Explore RANGE, COUNTRY, no summing snapshot stocks |
+| Which CA Vendor numbers match Acme? | Search CURRENT names in CA and return candidates with official names and numbers |
+| CA Acme Commercial 的逾期数和 ETA Code | Resolve the name, then current-v2 metrics by confirmed code; retain all name qualifiers |
 | Vendor 31420 的两期指标，即使贡献下降 | Report SINGLE_VENDOR or Explore PAIR targeted Vendor; no positive-only gate |
 | CA 当前按部门/Primary/Manager筛选，显示占全国家逾期比例 | Explore org filters, COUNTRY_ALL denominator; don't silently rebase |
 | CA Vendor 31420 当前逾期明细 | On-demand current detail, not high-risk-only |
@@ -35,9 +37,9 @@ Atlas query playbook. No arbitrary SQL or Python is needed for these requests.
 
 | Request | Route |
 |---|---|
-| 没有触发预警也给我 US、CA 的完整报告 | Actual latest eligible P/T per Country, real status; report-v2 TOP_N across all signs. INTERACTIVE, no TEST label. |
+| 没有触发预警也给我 US、CA 的完整报告 | LIVE_PAIR per Country with actual business status, TOP_N across all signs, INTERACTIVE. |
 | US Vendor 64342 当前怎么样 | Existing explore-v3 CURRENT exact set `[64342]`; metrics, ratios with denominator and joint-derived distributions. |
-| 给 US 64342、75256、72478 的报告，包括改善的 | report-v2 VENDOR_SET, top-n=0; every requested identity, pair metrics and ETA checks. |
+| 给 US 64342、75256、72478 的报告，包括改善的 | LIVE_PAIR VENDOR_SET with pair metrics and ETA checks for each readable identity; account for missing identities. |
 | 上面的报告再加 65505，其他不变 | Preserve Country/P/T/calendar/selection semantics and presentation; amend the set, capture and verify the revised scope. |
 | 当前这些 Vendor 按部门筛选，并看占全国逾期比例 | Existing explore-v3 CURRENT org filters, COUNTRY_ALL; national denominator excludes neither unselected nor other-org Vendors. |
 | 把这几家按上周增长排前二，再看全部 ETA | explore-v3 selection/expansion, preserve original candidate denominator and exact time scope. |

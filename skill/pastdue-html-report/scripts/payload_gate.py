@@ -23,6 +23,10 @@ COUNTRY_COLUMN_KEYS = [
     "relative-ratio-change",
     "percentage-point-change",
 ]
+LIVE_COUNTRY_COLUMN_KEYS = [
+    "queried-at-local" if key == "target-snapshot-date" else key
+    for key in COUNTRY_COLUMN_KEYS
+] + ["expected-previous-snapshot-date", "missing-workdays-between"]
 
 VENDOR_RANKING_KEYS = [
     "contribution-rank",
@@ -56,16 +60,25 @@ def gate_payload(payload: dict) -> tuple[bool, str]:
     for key in REQUIRED_META_KEYS:
         if key not in meta:
             return False, f"missing meta.{key}"
+    if meta["language"] not in ("zh", "en"):
+        return False, "unsupported meta.language"
+    live = meta.get("time-basis") == "LIVE_PAIR"
     if "scope_gaps" not in payload:
         return False, "missing scope_gaps"
+    if live and (payload.get("run") or {}).get("pairs"):
+        return False, "LIVE_PAIR periods are bound in countries"
     countries = payload.get("countries")
     if not countries:
         return False, "missing countries"
     country_codes = set()
     for row in countries:
-        for key in COUNTRY_COLUMN_KEYS:
+        for key in LIVE_COUNTRY_COLUMN_KEYS if live else COUNTRY_COLUMN_KEYS:
             if key not in row:
                 return False, f"countries row {row.get('country-code')}: missing {key}"
+        if live and ("target-snapshot-date" in row or row["previous-snapshot-date"] == "1970-01-01"):
+            return False, "LIVE_PAIR periods must use real snapshot or capture values"
+        if live and (_blank(row["queried-at-local"]) or _blank(row["expected-previous-snapshot-date"])):
+            return False, "LIVE_PAIR requires capture time and expected baseline"
         country_codes.add(row.get("country-code"))
     per = payload.get("per_country") or []
     if not per:

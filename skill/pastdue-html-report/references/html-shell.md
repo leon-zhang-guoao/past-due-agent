@@ -31,7 +31,8 @@ Inside the presentation sub-agent, the available authoring paths are:
 - `<html lang="zh|en">` from `meta.language` (single language, no bilingual duplication).
 - Sticky `header.top`: report title (`[测试]`/`[TEST]` prefix when `meta.mode=TEST`),
   run-mode badge (actual `TEST`/`DAILY`/`HISTORICAL`/`INTERACTIVE`), view-mode badge (`OPS`/`DEMO`), `P/T` pairs from
-  `run.pairs`, and Ops/Demo toggle buttons (`data-set-mode`).
+  `run.pairs` for completed pairs or `countries[]` period fields for LIVE_PAIR,
+  and Ops/Demo toggle buttons (`data-set-mode`).
 - `<body data-mode="ops">` is the default.
 - `<script type="application/json" id="pastdue-report">` embeds the full payload
   (`json.dumps(..., ensure_ascii=False)`; `</` escaped as `<\/` so JSON stays valid).

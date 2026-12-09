@@ -1,4 +1,21 @@
-# PastDue Analysis Agent — 3.7.0
+# PastDue Analysis Agent — 3.9.0
+
+当前 Vendor 查询支持简称、名称片段及带限定词的名称。Atlas 在指定国家的
+可读数据里按词找候选，Agent 用选定的 Vendor number 读取现有指标。
+本版使用 `releases/pastdue-agent-v3.9.0.zip` 和
+`releases/pastdue-analysis-skill-v3.9.0.zip`。
+
+## 3.8.0 实时日报
+
+3.8.0 日报对比实时明细和上一个可用工作日快照。日报标明实时采集时间、
+预期基线和缺失工作日。按需报告支持全部贡献方向的 Top N 和指定 Vendor 集合。
+Agent 按当前请求确定回复语言，并把语言用于失败提示、Markdown 和 HTML。
+
+本版发布包为 `releases/pastdue-agent-v3.8.0.zip` 和
+`releases/pastdue-analysis-skill-v3.8.0.zip`。在测试环境用同一版
+Atlas 图、Agent Prompt、分析 Skill 和 HTML Skill 跑完验收，再发布。
+
+## 3.7.0 当前明细
 
 “目前／当前／今日情况”现在默认实时明细：Country概况和重点Vendor；单个或一批
 Vendor名称/编号先精确识别，再按Country集合查询当前指标与Code/Source分析。
